@@ -53,8 +53,8 @@
     schnee: { name: 'Schneesturm im Laden', icon: '❄️', parts: [['snow']] },
     geschenke: { name: 'Geschenkpapier-Regale', icon: '🎁', parts: [['gifts']] },
     zuckerstange: { name: 'Zuckerstangen-Gänge', icon: '🍬', parts: [['candy'], ['flash', 0xffb0c8, 1]] },
-    santa: { name: 'Filialleiter als Weihnachtsmann', icon: '🎅', parts: [['santaMG']] },
-    krampus: { name: 'Krampus-Filialleiter', icon: '👹', parts: [['krampusMG'], ['flash', 0xff6a50, 1]] },
+    santa: { name: 'Ruslan als Weihnachtsmann', icon: '🎅', parts: [['santaMG']] },
+    krampus: { name: 'Krampus-Ruslan', icon: '👹', parts: [['krampusMG'], ['flash', 0xff6a50, 1]] },
     heiligabend: { name: 'Heiligabend in der Hölle', icon: '🌟', parts: [['lights'], ['tree'], ['snow'], ['gifts'], ['candy'], ['santaMG'], ['flash', 0xffd890, 1.15]] },
     rotlicht: { name: 'Rote Taschenlampe', icon: '🔴', parts: [['flash', 0xff3020, 1.1]] },
     vhs: { name: 'VHS-Kassette', icon: '📼', parts: [['css', 'saturate(1.7) hue-rotate(-18deg) contrast(1.12)']] },
@@ -89,10 +89,10 @@
     ex('zuckerstange', 'Riesige Zuckerstangen an jedem Gang und rosa Licht.'),
     { t: 'coins', n: 120 },
     cd('blutmond'),
-    ex('santa', 'Der Filialleiter trägt Mütze und Rauschebart. Er lächelt trotzdem.'),
+    ex('santa', 'Ruslan trägt Mütze und Rauschebart. Er lächelt trotzdem.'),
     { t: 'coins', n: 150, icon: '💰' },
     cd('regenbogen'),
-    ex('krampus', 'Hörner, glühende Augen, Fell – der Filialleiter als Krampus.'),
+    ex('krampus', 'Hörner, glühende Augen, Fell – Ruslan als Krampus.'),
     { t: 'coins', n: 200, icon: '💰' },
     ex('heiligabend', 'Das Hauptgeschenk: Lichterketten, Baum, Schnee, Geschenke, Zuckerstangen, goldenes Licht – und ein Weihnachtsmann, der dich jagt.')
   ];
