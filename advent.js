@@ -36,11 +36,11 @@
       for (let i = 0; i < im.count; i++) { c.setHex(pal[(i * 7) % 5]).multiplyScalar(0.8); im.setColorAt(i, c); } im.instanceColor.needsUpdate = true; undo.push(() => { im.instanceColor.array.set(orig); im.instanceColor.needsUpdate = true; }); },
     candy() { const red = R.lam({ color: 0xd01a1a }), white = R.lam({ color: 0xf4f4f4 }); for (const x of R.ROWX) for (const z of [R.ROWZ0 - 0.5, R.ROWZ1 + 0.5]) { const g = keep(new T.Group()); g.position.set(x + 0.9, 0, z); R.scene.add(g); for (let k = 0; k < 10; k++) box(g, 0.12, 0.2, 0.12, k % 2 ? red : white, 0, 0.1 + k * 0.2, 0); for (let k = 0; k < 4; k++) box(g, 0.12, 0.12, 0.12, k % 2 ? red : white, -0.1 - k * 0.1 + (k > 2 ? 0.05 : 0), 2.1 + Math.sin(k * 0.9) * 0.15, 0); } },
     santaMG() { const h = R.MG.head; const red = R.lam({ color: 0xc01010 }), wh = R.lam({ color: 0xf2f2f2 });
-      box(h, 0.46, 0.1, 0.44, wh, 0, 0.52, 0); const c1 = keep(new T.Mesh(new T.ConeGeometry(0.22, 0.5, 6), red)); c1.position.set(0.05, 0.8, -0.03); c1.rotation.z = -0.35; h.add(c1);
-      box(h, 0.12, 0.12, 0.12, wh, 0.2, 1.02, -0.05); box(h, 0.4, 0.3, 0.1, wh, 0, 0.0, 0.2); box(h, 0.3, 0.16, 0.08, wh, 0, -0.18, 0.2); },
+      box(h, 0.47, 0.1, 0.45, wh, 0, 0.62, 0); const c1 = keep(new T.Mesh(new T.ConeGeometry(0.22, 0.5, 6), red)); c1.position.set(0.05, 0.9, -0.03); c1.rotation.z = -0.35; h.add(c1);
+      box(h, 0.12, 0.12, 0.12, wh, 0.2, 1.12, -0.05); box(h, 0.4, 0.3, 0.08, wh, 0, -0.02, 0.22); box(h, 0.3, 0.16, 0.08, wh, 0, -0.2, 0.21); },
     krampusMG() { const h = R.MG.head; const dark = R.lam({ color: 0x1a0c08 }), bone = R.lam({ color: 0xc8b89a });
-      for (const s of [-1, 1]) { let x = s * 0.15, y = 0.5, rz = -s * 0.4; for (let k = 0; k < 5; k++) { const sc = 0.11 - k * 0.018; const c = keep(new T.Mesh(new T.ConeGeometry(sc, 0.22, 5), k === 4 ? bone : dark)); c.position.set(x, y, -0.02); c.rotation.z = rz; h.add(c); x += Math.sin(-rz) * 0.17; y += Math.cos(rz) * 0.17; rz -= s * 0.35; } }
-      const eye = R.basic({ color: 0xff1a00, fog: false }); box(h, 0.08, 0.05, 0.02, eye, -0.09, 0.28, 0.21); box(h, 0.08, 0.05, 0.02, eye, 0.09, 0.28, 0.21);
+      for (const s of [-1, 1]) { let x = s * 0.15, y = 0.58, rz = -s * 0.4; for (let k = 0; k < 5; k++) { const sc = 0.11 - k * 0.018; const c = keep(new T.Mesh(new T.ConeGeometry(sc, 0.22, 5), k === 4 ? bone : dark)); c.position.set(x, y, -0.02); c.rotation.z = rz; h.add(c); x += Math.sin(-rz) * 0.17; y += Math.cos(rz) * 0.17; rz -= s * 0.35; } }
+      const eye = R.basic({ color: 0xff1a00, fog: false }); box(h, 0.08, 0.05, 0.02, eye, -0.1, 0.37, 0.215); box(h, 0.08, 0.05, 0.02, eye, 0.1, 0.37, 0.215);
       for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; box(R.MG.g, 0.1, 0.35, 0.1, dark, Math.cos(a) * 0.32, 2.4, Math.sin(a) * 0.2); } },
     flash(col, mul) { const sp = R.spot, oc = sp.color.getHex(); sp.color.setHex(col); ticks.push(() => { sp.intensity *= mul || 1; }); undo.push(() => sp.color.setHex(oc)); },
     rainbow() { const sp = R.spot, oc = sp.color.getHex(); ticks.push((dt, t) => sp.color.setHSL((t * 0.15) % 1, 0.9, 0.6)); undo.push(() => sp.color.setHex(oc)); },
