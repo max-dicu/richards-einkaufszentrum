@@ -602,7 +602,7 @@ let flashT=0;function flashFace(strong){drawScare(fc,pick(['grin','eyes','mouth'
 let dieT=0;
 function die(cause){if(S.state!=='play')return;S.state='dying';S.cause=cause;dieT=1.7;leaveCheckout();try{speechSynthesis.cancel();}catch(e){}
   drawScare(jc,cause==='mgr'?'grin':cause==='san'?'eyes':'mouth');jc.classList.remove('hide');MUSX.cut();SFX.scream();setTimeout(()=>SFX.scream(),200);saveBest(false);}
-function saveBest(won){const b=best[S.mode]||{t:0,s:0};if(S.t>b.t)b.t=S.t;if(S.score>b.s)b.s=S.score;if(won)b.w=true;best[S.mode]=b;try{localStorage.setItem('richard-best',JSON.stringify(best));}catch(e){}}
+function saveBest(won){if(window.richOnEnd)try{window.richOnEnd(S.score,won);}catch(e){}const b=best[S.mode]||{t:0,s:0};if(S.t>b.t)b.t=S.t;if(S.score>b.s)b.s=S.score;if(won)b.w=true;best[S.mode]=b;try{localStorage.setItem('richard-best',JSON.stringify(best));}catch(e){}}
 function showDead(){jc.classList.add('hide');S.state='dead';hideHud();document.exitPointerLock&&document.exitPointerLock();
   const t={mgr:['DER FILIALLEITER HAT DICH GEFUNDEN','Er hat dich ins Sortiment aufgenommen. Regal 2, unten. Preis: 0,99 €.'],hp:['DU BIST GESTORBEN','Morgen früh findet man nur deine Schürze. Sie ist noch warm. Sie atmet.'],san:['DEIN VERSTAND IST ZERBROCHEN','Du stehst jetzt an Kasse 3. Für immer. Du lächelst. Du hörst nie wieder auf zu lächeln.']}[S.cause];
   $('dT').textContent=t[0];$('dS').textContent=t[1];$('dStat').innerHTML=`Überlebt: ${fmt(S.t)} · Aufgaben: ${S.done} · Punkte: ${S.score}`+(MD.endless?`<br>Rekord: ${fmt(best.endlos.t)}`:'');$('dead').classList.remove('hide');}
@@ -734,7 +734,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
     updateCamera(dt);}
   else if(S.state==='menu'||S.state==='intro')menuCam(dt);
   else if(S.state==='dying'){dieT-=dt;jc.style.transform=`translate(${rnd(-14,14)}px,${rnd(-14,14)}px) scale(${1.05+rnd(0,.15)})`;if(Math.random()<.3)drawScare(jc,S.cause==='mgr'?'grin':S.cause==='san'?'eyes':'mouth');if(dieT<=0)showDead();}
-  musicUpdate();updateLights(dt);animWorld(dt);
+  musicUpdate();updateLights(dt);animWorld(dt);if(window.richSkinTick)try{window.richSkinTick(dt,now/1000);}catch(e){}
   const u=postMat.uniforms;u.time.value=now/1000;u.ins.value=S.state==='play'||S.state==='dying'?1-S.sanity/100:.25;u.dmg.value=S.dmg||0;u.warp.value=S.state==='play'&&S.sanity<25?.4:0;
   renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam);}
 requestAnimationFrame(loop);
@@ -784,9 +784,12 @@ if(isTouch){const jz=$('joy'),kn=$('knob');let jid=null,lid=null,lx=0,ly=0;
   tb('tQ',()=>{if(S.checkout)leaveCheckout();else dropCarry();});tb('tF',()=>{if(S.battery>0)S.flash=!S.flash;});tb('tS',()=>touchSprint=true,()=>touchSprint=false);
   $('tPause').addEventListener('click',()=>S.state==='play'?pause():resume());}
 
+window.RICH={THREE,scene,camera,spot,MG,MQS,canvas,lam,basic,geoBox,ROWX,ROWZ0,ROWZ1,S};
 buildMenu();
 if(DEBUG)window.RE={MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes};
 })();
 </script>
+<script src="advent-core.js?v=20261129a"></script>
+<script src="advent.js?v=20261129a"></script>
 </body>
 </html>
