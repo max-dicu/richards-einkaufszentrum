@@ -455,6 +455,24 @@ const SAFE={x:REG.x,z:REG.z,r:1.7};
 // Kritzeleien von den offenen Seiten an die neuen Außenwände
 scene.children.slice().forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.material&&o.material.transparent&&(Math.abs(o.position.x-(X0+.03))<.01||Math.abs(o.position.x-(X1-.03))<.01))o.position.x=o.position.x<0?BX0+.03:BX1-.03;});
 
+// ================= WEIHNACHTEN (1.–26. Dez) =================
+const XMAS=(()=>{const d=new Date();return d.getMonth()===11&&d.getDate()<=26||/xmas/.test(location.search);})();
+const XB=[];
+if(XMAS){const bc=[0xff2020,0xffd020,0x20ff60,0x2080ff,0xff40d0];
+  // Baum am Eingang: schief, halb kahl, mit flackernden Lichtern und einer Kugel mit Gesicht
+  const tg=new THREE.Group();tg.position.set(24,0,16.8);tg.rotation.z=.08;scene.add(tg);
+  const tr=new THREE.Mesh(geoBox,lam({color:0x3a2614}));tr.scale.set(.25,.6,.25);tr.position.y=.3;tg.add(tr);
+  for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.25-k*.26,1,7),lam({color:k%2?0x14301c:0x1a3a22}));c.position.y=1+k*.62;tg.add(c);}
+  for(let k=0;k<18;k++){const a=k*2.4,h=.7+(k/18)*2.2,r=1.15-(h-.7)*.42;const b=new THREE.Mesh(geoBox,basic({color:bc[k%5]}));b.scale.setScalar(.09);b.position.set(Math.cos(a)*r,h,Math.sin(a)*r);tg.add(b);XB.push({m:b,c:bc[k%5],ft:rnd(0,2),broken:Math.random()<.25});}
+  const st=new THREE.Mesh(new THREE.OctahedronGeometry(.18),basic({color:0xffe080}));st.position.y=3.25;tg.add(st);XB.push({m:st,c:0xffe080,ft:0,broken:false});
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),lam({map:faceT.grin}));orb.position.set(.5,1.6,.55);tg.add(orb);
+  for(let k=0;k<3;k++){const p=box(23.2+k*.7,.18,18.2,.45,.36,.4,lam({color:[0x8a1414,0x1a4a8a,0xd8b020][k]}),false);p.rotation.y=rnd(-.4,.4);}
+  // Lichterketten quer über den vorderen Gang
+  for(let row=0;row<2;row++){const z=row?9.5:-14.5;for(let i=0;i<30;i++){const x=-28+i*1.95,y=H-.35-Math.abs(Math.sin(i*.55))*.35;const b=new THREE.Mesh(geoBox,basic({color:bc[i%5]}));b.scale.set(.09,.13,.09);b.position.set(x,y,z);scene.add(b);XB.push({m:b,c:bc[i%5],ft:rnd(0,2),broken:Math.random()<.15});}}
+  plane(5,.7,lam({map:textTex('FROHE WEIHNACHTEN, RICHARD',{fg:'#d8c060',bg:'#3a0808',border:'#d8c060',font:'bold 28px Arial',w:512,h:72}),emissive:0x221010}),0,3.4,BACKZ+.24,0);
+  plane(2.6,.9,lam({map:textTex('DU BIST DAS GESCHENK',{clear:true,fg:'#6a0000',font:'bold 34px serif',scrawl:true,w:384,h:96}),transparent:true}),-14,1.6,BACKZ+.24,0);}
+function updateXmas(dt){if(!XB.length)return;const pw=S.state!=='play'||S.power;for(const b of XB){b.ft-=dt;if(b.ft<=0){b.on=!b.broken||Math.random()<.4;b.ft=b.broken?rnd(.05,.3):rnd(.4,1.6);}b.m.material.color.setHex(pw&&b.on!==false?b.c:0x111111);}}
+
 // ================= NAV GRAPH =================
 function segClear(ax,az,bx,bz,pad=0,sight=false){return segClearC(ax,az,bx,bz,pad,sight)&&gridSegClear(ax,az,bx,bz,pad);}
 function segClearC(ax,az,bx,bz,pad=0,sight=false){const dx=bx-ax,dz=bz-az;for(const b of cols){if(sight&&b.low)continue;let t0=0,t1=1;const x0=b.x0-pad,x1=b.x1+pad,z0=b.z0-pad,z1=b.z1+pad;
@@ -1219,7 +1237,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,
   else if(S.state==='menu'||S.state==='intro')menuCam(dt);
   else if(S.state==='dying'){dieT-=dt;jc.style.transform=`translate(${rnd(-14,14)}px,${rnd(-14,14)}px) scale(${1.05+rnd(0,.15)})`;if(Math.random()<.3)drawScare(jc,scareOf(S.cause));if(dieT<=0)showDead();}
   updateChunks(dt,camera.position.x,camera.position.z);updatePool(dt,camera.position.x,camera.position.z);navHud();
-  musicUpdate();updateLights(dt);animWorld(dt);if(window.richSkinTick)try{window.richSkinTick(dt,now/1000);}catch(e){}
+  musicUpdate();updateLights(dt);updateXmas(dt);animWorld(dt);if(window.richSkinTick)try{window.richSkinTick(dt,now/1000);}catch(e){}
   const u=postMat.uniforms;u.time.value=now/1000;u.ins.value=S.state==='play'||S.state==='dying'?1-S.sanity/100:.25;u.dmg.value=S.dmg||0;u.warp.value=S.state==='play'&&S.sanity<25?.4:0;
   renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam);}
 requestAnimationFrame(loop);
