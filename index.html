@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
 #hold{position:absolute;left:50%;top:63%;width:170px;margin-left:-85px;height:8px;background:#222;border:1px solid #777}
 #hold i{display:block;height:100%;background:#ddd}
 #carry{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:22px;background:rgba(0,0,0,.65);padding:3px 12px;white-space:nowrap}
-#nav{position:absolute;left:16px;top:104px;font-size:20px;background:rgba(0,0,0,.6);padding:2px 12px;white-space:nowrap;color:#e8d8a8;border:1px solid #5a4a2a}#navA{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:15px solid #fc6;margin-right:10px;vertical-align:-1px}
+#nav{position:absolute;left:50%;top:64px;transform:translateX(-50%);font-size:24px;background:rgba(0,0,0,.7);padding:4px 16px 4px 10px;white-space:nowrap;color:#ffe6a0;border:2px solid #c9a040;display:flex;align-items:center;gap:12px;box-shadow:0 0 14px rgba(255,190,60,.35)}#navA{display:inline-block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #fc6;filter:drop-shadow(0 0 6px #fa0);transition:transform .08s linear}#nav.urg{border-color:#f44;color:#ffb0a0;animation:navU .6s steps(2) infinite}#nav.urg #navA{border-bottom-color:#f54}@keyframes navU{50%{box-shadow:0 0 18px rgba(255,60,40,.7)}}
 #carry b{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-1px;border:1px solid #000}
 #sub{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(820px,92vw);text-align:center;font-size:28px;color:#f0e6c8;line-height:1.1}
 #msg{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:clamp(34px,7vw,64px);color:#d01818;letter-spacing:4px;line-height:1}
@@ -79,7 +79,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
 #tPause{position:absolute;left:50%;top:8px;transform:translateX(-50%);pointer-events:auto;font-family:inherit;background:rgba(0,0,0,.5);color:#ccc;border:1px solid #555;font-size:20px;padding:2px 12px}
 @media (max-width:700px),(max-height:560px){#menu{justify-content:flex-start;padding:10px}#menu h1{font-size:34px}#menu .tag{font-size:13px;letter-spacing:2px;margin:4px 0 8px}.modes{grid-template-columns:1fr 1fr;gap:6px}.mode{padding:6px 8px}.mode b{font-size:22px}.mode span{font-size:13px}.mode em{font-size:13px}.akte,.keys{display:none}}
 @media (max-height:430px){#menu h1{font-size:26px}.modes{grid-template-columns:repeat(5,minmax(0,1fr))}.mode span{display:none}.mode b{font-size:18px}#menu .tag{display:none}}
-@media (max-width:640px){#hud{font-size:18px}.task{font-size:17px}#clock{font-size:32px}#prompt{font-size:21px;top:54%}#sub{font-size:21px;bottom:120px}#carry{bottom:auto;top:46px;font-size:18px}#nav{top:96px;font-size:15px}#bl{bottom:170px;width:140px}#ckItem{font-size:26px}}
+@media (max-width:640px){#hud{font-size:18px}.task{font-size:17px}#clock{font-size:32px}#prompt{font-size:21px;top:54%}#sub{font-size:21px;bottom:120px}#carry{bottom:auto;top:46px;font-size:18px}#nav{top:84px;font-size:16px}#bl{bottom:170px;width:140px}#ckItem{font-size:26px}}
 </style>
 </head>
 <body>
@@ -129,9 +129,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
     Er erinnert sich nicht an 1999.<br>
     <span style="color:#c66">Vermerk: Mitarbeiter darf die Filiale nicht verlassen.</span></div>
   </div>
+  <button class="mbtn" id="galBtn" style="margin:10px auto 0;display:block">💀 ALLE TODE ANSEHEN</button>
   <div class="keys" id="keys">WASD laufen · Maus umsehen · SHIFT rennen · E benutzen (gedrückt halten) · Q ablegen · F Taschenlampe · Kartons von der Palette holen und ins leere Regal räumen · An Kasse 2 bist du kurz sicher · Kopfhörer empfohlen.</div>
 </div>
 <div id="intro" class="screen hide"></div>
+<div id="warn" class="screen hide" style="z-index:60;background:rgba(0,0,0,.94);flex-direction:column;text-align:center;padding:20px"><div style="font-size:clamp(34px,7vw,64px);color:#e22;text-shadow:0 0 18px #900;letter-spacing:4px">⚠ WARNUNG ⚠</div><div style="font-size:clamp(20px,3.2vw,28px);color:#e8d8a8;max-width:760px;line-height:1.25;margin:14px 0"><p>Dies ist ein HORROR-SPIEL.</p><p>Es enthält plötzliche Jumpscares, laute Schreie, Blut und gruselige Todesszenen.</p><p style="color:#c88">Nicht für kleine Kinder. Nicht spielen, wenn du dich leicht erschreckst.</p><p style="color:#999;font-size:.85em">Tipp: Lautstärke am Anfang etwas leiser stellen.</p></div><button class="mbtn" id="warnOk">ICH HAB VERSTANDEN</button></div>
+<div id="galCap" class="hide" style="position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:55;text-align:center;font-size:30px;color:#e8d8a8;text-shadow:2px 2px 0 #300,0 0 12px #600;pointer-events:none"><div id="galN"></div><div style="font-size:18px;color:#a88">ESC / Klick = Überspringen · alle Tode nacheinander</div></div>
 <div id="pause" class="screen hide"><div>PAUSE</div><div style="font-size:22px;color:#888">Klicken zum Weiterspielen</div><div class="row"><button class="mbtn" id="pRes">WEITER</button><button class="mbtn" id="pMenu">MENÜ</button></div></div>
 <div id="dead" class="screen hide"><h2 id="dT"></h2><p id="dS"></p><div class="st" id="dStat"></div><div class="row"><button class="mbtn" id="dAgain">NOCHMAL</button><button class="mbtn" id="dMenu">MENÜ</button></div></div>
 
@@ -717,11 +720,11 @@ const HALLU=['ER IST HINTER DIR','DU HAST ES VERGESSEN','KASSE 3','1998','DREH D
 
 // ================= MODES =================
 const MODES={
- leicht:{n:'LEICHT',d:'6 Minuten Schicht. Ruslan schläft anfangs. Abteilungen werden angezeigt.',dur:360,walk:1.3,chase:3.5,sight:13,mstart:100,mann:0,cust:[40,60],pat:80,ck:3,bad:.3,ev:[36,52],items:[18,26],drain:.1,bat:330,hint:true},
- normal:{n:'NORMAL',d:'8 Minuten. Ruslan ist wach. Die wahre Carolina hört dich.',dur:480,walk:1.7,chase:4.3,sight:17,mstart:35,mann:1,cust:[32,48],pat:58,ck:4,bad:.35,ev:[25,38],items:[13,20],drain:.2,bat:230},
- schwer:{n:'SCHWER',d:'10 Minuten. Wütende Kunden schlagen zu. Carolina hört besser.',dur:600,walk:2.0,chase:4.9,sight:21,mstart:15,mann:1,cust:[24,36],pat:44,ck:5,bad:.4,ev:[18,29],items:[10,15],drain:.3,bat:170,hit:true},
- albtraum:{n:'ALBTRAUM',d:'12 Minuten. Zwei Puppen. Kein Erbarmen.',dur:720,walk:2.4,chase:5.3,sight:25,mstart:5,mann:2,cust:[18,28],pat:34,ck:6,bad:.45,ev:[13,22],items:[8,12],drain:.42,bat:130,hit:true},
- endlos:{n:'ENDLOS',d:'Kein Ende. Es wird immer schlimmer. Wie lange überlebst du?',dur:0,walk:1.7,chase:4.3,sight:17,mstart:30,mann:1,cust:[32,48],pat:58,ck:4,bad:.35,ev:[25,38],items:[13,20],drain:.2,bat:220,endless:true}};
+ leicht:{n:'LEICHT',d:'6 Minuten Schicht. Ruslan schläft anfangs. Abteilungen werden angezeigt.',dur:360,walk:1.3,chase:3.0,sight:13,mstart:100,mann:0,cust:[40,60],pat:80,ck:3,bad:.3,ev:[36,52],items:[18,26],drain:.1,bat:330,hint:true},
+ normal:{n:'NORMAL',d:'8 Minuten. Ruslan ist wach. Die wahre Carolina hört dich.',dur:480,walk:1.7,chase:3.7,sight:17,mstart:35,mann:1,cust:[32,48],pat:58,ck:4,bad:.35,ev:[25,38],items:[13,20],drain:.2,bat:230},
+ schwer:{n:'SCHWER',d:'10 Minuten. Wütende Kunden schlagen zu. Carolina hört besser.',dur:600,walk:2.0,chase:4.2,sight:21,mstart:15,mann:1,cust:[24,36],pat:44,ck:5,bad:.4,ev:[18,29],items:[10,15],drain:.3,bat:170,hit:true},
+ albtraum:{n:'ALBTRAUM',d:'12 Minuten. Zwei Puppen. Kein Erbarmen.',dur:720,walk:2.4,chase:4.6,sight:25,mstart:5,mann:2,cust:[18,28],pat:34,ck:6,bad:.45,ev:[13,22],items:[8,12],drain:.42,bat:130,hit:true},
+ endlos:{n:'ENDLOS',d:'Kein Ende. Es wird immer schlimmer. Wie lange überlebst du?',dur:0,walk:1.7,chase:3.7,sight:17,mstart:30,mann:1,cust:[32,48],pat:58,ck:4,bad:.35,ev:[25,38],items:[13,20],drain:.2,bat:220,endless:true}};
 let best={};try{best=JSON.parse(localStorage.getItem('richard-best')||'{}');}catch(e){}
 Object.entries({leicht:35,normal:25,schwer:18,albtraum:12,endlos:25}).forEach(([k,v])=>MODES[k].safe=v);
 MODES.normal.d='8 Minuten. Ruslan ist wach. Die wahre Carolina hört dich. Bernhard hat Hunger.';MODES.albtraum.d='12 Minuten. Zwei Puppen. Bernhard kommt früh. Kein Erbarmen.';
@@ -800,7 +803,7 @@ function leaveCheckout(){if(!S.checkout)return;S.checkout=null;$('ck').classList
 
 // ================= EVENTS =================
 function triggerEvent(){const k=diffK();const opts=[];
-  if(S.power&&S.t>40)opts.push('power');if(!EV.freezer.on)opts.push('freezer','freezer');if(!EV.phone.on)opts.push('phone','phone');if(!EV.child.on)opts.push('child');if(!EV.mark.on)opts.push('mark');opts.push('puddle','announce');if(!EV.nina.on)opts.push('nina');if(!EV.pusha.on)opts.push('pusha');if(!EV.masik.on&&MG.active)opts.push('masik','masik');if(S.sanity<70)opts.push('hallu');
+  if(S.power&&S.t>40)opts.push('power');if(!EV.freezer.on)opts.push('freezer','freezer');if(!EV.phone.on)opts.push('phone','phone');if(!EV.child.on)opts.push('child');if(!EV.mark.on)opts.push('mark');opts.push('puddle','announce');if(!EV.nina.on)opts.push('nina');if(!EV.pusha.on&&!PU.st)opts.push('pusha','pusha');if(!EV.masik.on&&MG.active)opts.push('masik','masik');if(S.sanity<70)opts.push('hallu');
   const e=pick(opts);
   if(e==='power'){S.power=false;EV.power.on=true;SFX.pdown();MUSX.hit(.9);msg('STROMAUSFALL',2.5);setTimeout(()=>{if(S.state==='play')SFX.laugh({x:MG.x,z:MG.z});},1800);}
   else if(e==='freezer'){EV.freezer.on=true;EV.freezer.t=EV.freezer.max=55/Math.sqrt(k);EV.freezer.kn=0;freezer.target=1;SFX.creak({x:freezer.x,z:-24});sub('Irgendwo im Lager quietscht eine schwere Tür.');}
@@ -870,16 +873,21 @@ let NOISE=null;function makeNoise(x,z,r){NOISE={x,z,r,t:S.t};}
  for(let i=0;i<7;i++){const len=rnd(1.1,1.7);bx(cape,.11,len*.45,.02,wh,-.33+i*.11,-len*.225,0);bx(cape,.11,len*.55,.02,bl,-.33+i*.11,-len*.45-len*.275,0);}}
 
 // ---------- Die wahre Carolina ----------
-const CA=creature({legLen:1.0,torso:1.05,neck:.12,arm:1.05,finger:.26,w:1.05,hs:1.55,limb:2.4,skin:0xe8d2c4,cloth:0x141418,pants:0x141418,face:'carolina',jawTex:'carolinaJaw',bareArms:true});
+function mkCaro(){const CA=creature({legLen:1.0,torso:1.05,neck:.12,arm:1.05,finger:.26,w:1.05,hs:1.55,limb:2.4,skin:0xe8d2c4,cloth:0x141418,pants:0x141418,face:'carolina',jawTex:'carolinaJaw',bareArms:true});
 {const sk=lam({color:0xc8ab9c}),sp=CA.p.spine;const S1=new THREE.SphereGeometry(1,9,7);
  const b1=new THREE.Mesh(S1,sk);b1.scale.set(.62,.48,.5);b1.position.set(0,.22,.32);sp.add(b1);const b2=new THREE.Mesh(S1,sk);b2.scale.set(.52,.34,.42);b2.position.set(0,-.08,.36);sp.add(b2);
  const nv=new THREE.Mesh(S1,lam({color:0x8a5a4a}));nv.scale.set(.04,.04,.02);nv.position.set(0,.1,.82);sp.add(nv);CA.belly=[b1,b2];
  const hm=lam({color:0x0e0e12});CA.hair=[];const hs=CA.hs;bx(CA.head,.4*hs,.08*hs,.4*hs,hm,0,.54*hs,0);
  for(let i=0;i<16;i++){const fr=i<8;const x=fr?(-.2+i*.055)*hs:(i%2?-1:1)*.2*hs,z=fr?.2*hs:(-.18+(i-8)*.05)*hs;if(fr&&(i===2||i===3))continue;const len=rnd(.6,1.3);const s=new THREE.Group();s.position.set(x,.55*hs,z);CA.head.add(s);bx(s,.06,len,.04,hm,0,-len/2,0);CA.hair.push(s);}}
-Object.assign(CA,{x:-16,z:-9,home:{x:-16,z:-9},active:false,state:'sleep',tx:0,tz:0,sniffT:0,stepT:0,breathT:0,path:null});CA.g.visible=false;
-const CAR={leicht:null,normal:{start:60,spd:2.7},schwer:{start:40,spd:3.0},albtraum:{start:20,spd:3.3},endlos:{start:90,spd:2.7}};
-function updateCarolina(dt,k){const cf=CAR[S.mode];const c=CA;
-  if(!cf){c.g.visible=false;return;}if(!c.active){if(S.t<cf.start)return;c.active=true;c.g.visible=true;c.x=c.home.x;c.z=c.home.z;}
+Object.assign(CA,{x:-16,z:-9,home:{x:-16,z:-9},active:false,state:'sleep',tx:0,tz:0,sniffT:0,stepT:0,breathT:0,path:null});CA.g.visible=false;return CA;}
+const CA=mkCaro();const CAS=[CA];
+const CAR={leicht:{start:100,spd:2.3,gap:50},normal:{start:60,spd:2.7,gap:40},schwer:{start:40,spd:2.9,gap:30},albtraum:{start:20,spd:3.1,gap:24},endlos:{start:90,spd:2.6,gap:60}};
+function caroCount(){if(S.mode==='endlos')return Math.min(10,3+Math.floor(S.t/80));return {leicht:3,normal:5,schwer:7,albtraum:10}[S.mode]||3;}
+function updateCarolina(dt,k){const cf=CAR[S.mode];if(!cf){CAS.forEach(c=>c.g.visible=false);return;}
+  const want=S.t<cf.start?0:Math.min(caroCount(),1+Math.floor((S.t-cf.start)/cf.gap));const act=CAS.filter(c=>c.active).length;
+  if(act<want){let c=CAS.find(c=>!c.active);if(!c){c=mkCaro();CAS.push(c);}const h=act===0?{x:-16,z:-9}:(spotNear(P.x,P.z,28,60,true)||pick(nodes));c.home={x:h.x,z:h.z};Object.assign(c,{active:true,x:h.x,z:h.z,state:'sleep',path:null});c.g.visible=true;c.head.scale.setScalar(1);if(act>0)sub('Irgendwo wacht noch eine Carolina auf. ('+(act+1)+')',2.5);}
+  for(const c of CAS)if(c.active)updateCaro1(c,cf,dt,k);}
+function updateCaro1(c,cf,dt,k){
   const d=Math.hypot(P.x-c.x,P.z-c.z)||.01;
   const heard=(x,z,r)=>{if(Math.hypot(x-c.x,z-c.z)<r){c.tx=x;c.tz=z;if(c.state!=='hunt'){c.state='hunt';SND2.breath(c);MUSX.hit(.6);sub('Irgendwo atmet etwas sehr Großes ein.',2);}c.sniffT=0;}};
   if(P.noise>0)heard(P.x,P.z,P.noise*(S.power?1:1.25));
@@ -900,13 +908,14 @@ function updateCarolina(dt,k){const cf=CAR[S.mode];const c=CA;
   if(d<1.5&&S.inv<=0)die('carolina');}
 
 // ---------- Nina (Walross-Oma) mit Besen ----------
-const NI=creature({legLen:.85,torso:.85,neck:.8,arm:1.05,finger:.3,w:.64,hs:1.15,skin:0xe8c0a0,cloth:0xa04a6a,pants:0x5a4a6a,face:'nina',jawTex:'jaw'});
+function mkNina(){const NI=creature({legLen:.85,torso:.85,neck:.8,arm:1.05,finger:.3,w:.64,hs:1.15,skin:0xe8c0a0,cloth:0xa04a6a,pants:0x5a4a6a,face:'nina',jawTex:'jaw'});
 {const sk=NI.p;const rock=lam({color:0x5a4a6a});const r=new THREE.Mesh(new THREE.CylinderGeometry(.3,.55,.9,8),rock);r.position.y=-.4;sk.hips.add(r);
  const gr=lam({color:0xd8d8dc});for(let i=0;i<12;i++){const a=i/12*Math.PI*2;bx(NI.head,.18,.16,.18,gr,Math.cos(a)*.2,.56+(i%3)*.05,Math.sin(a)*.2-.03);}
  const br=new THREE.Group();br.position.set(0,-.5,.05);NI.p.elbowR.add(br);br.rotation.x=-1.25;NI.broom=br;
  bx(br,.05,1.9,.05,lam({color:0x8a5a2a}),0,-.7,0);const bh=new THREE.Mesh(new THREE.CylinderGeometry(.1,.4,.75,8),lam({color:0xe0bc5a}));bh.position.y=-1.95;br.add(bh);bx(br,.3,.06,.3,lam({color:0xb03a3a}),0,-1.62,0);
  for(let i=0;i<5;i++)bx(br,.06,.06,.06,lam({color:0x6a0a0a}),rnd(-.25,.25),-2.25,rnd(-.25,.25));}
-Object.assign(NI,{x:0,z:0,dir:1,path:null});NI.g.visible=false;
+Object.assign(NI,{x:0,z:0,dir:1,path:null,on:false,st:0,ht:0,zEnd:0});NI.g.visible=false;return NI;}
+const NI=mkNina();const NIS=[NI];
 const WAL=[];
 function mkWalross(x,z){const g=new THREE.Group();const sk=lam({color:0x6a5048}),pale=lam({color:0xb8a090}),nail=lam({color:0xd8d0a0});
   const body=new THREE.Mesh(new THREE.SphereGeometry(1,9,7),sk);body.scale.set(.8,.58,1.05);body.position.y=.55;g.add(body);
@@ -916,14 +925,14 @@ function mkWalross(x,z){const g=new THREE.Group();const sk=lam({color:0x6a5048})
   {const bone=lam({color:0xe8e0c8}),raw=lam({color:0x5a0a0a}),wet=lam({color:0x8a2020});for(const s of[-1,1]){const pt=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),raw);pt.scale.set(.3,.7,1);pt.position.set(s*.62,.6,.05);g.add(pt);for(let i=0;i<6;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,5,10,Math.PI*.9),bone);r.position.set(s*.6,.6,-.35+i*.14);r.rotation.y=Math.PI/2;r.rotation.z=s>0?-.4:Math.PI+.4;g.add(r);}const drip=new THREE.Mesh(geoBox,wet);drip.scale.set(.04,.35,.04);drip.position.set(s*.66,.32,.2);g.add(drip);}
    for(let i=0;i<5;i++){const e=new THREE.Mesh(new THREE.SphereGeometry(.04,6,4),basic({color:0xfff0a0}));e.position.set(-.2+i*.1,.2+Math.abs(i-2)*.04,.24);head.add(e);}}
   g.position.set(x,0,z);scene.add(g);const w={g,body,head,arms,x,z,t:40,path:null,ph:rnd(0,6)};WAL.push(w);SND2.grunt(w);return w;}
-function updateNina(dt,k){const E=EV.nina;if(E.on){const n=NI;n.z+=n.dir*1.25*dt;n.g.position.set(n.x,0,n.z);n.g.rotation.y=n.dir>0?0:Math.PI;
+function updateNina(dt,k){const E0=EV.nina;if(E0.on){for(const n of NIS){if(!n.on)continue;const E=n;n.z+=n.dir*1.25*dt;n.g.position.set(n.x,0,n.z);n.g.rotation.y=n.dir>0?0:Math.PI;
     animC(n,'walk',dt,{speed:3,fps:7,hunch:.75,amp:.5,jit:.05});n.head.rotation.set(.2,0,.9+Math.sin(S.t*.5)*.2);n.jaw.rotation.x=.35+Math.max(0,Math.sin(S.t*3))*.3;
     n.p.armR.rotation.set(-.9,0,0);n.p.elbowR.rotation.x=-.3;n.broom.rotation.set(-1.25,Math.sin(S.t*3.2)*.9,0);
     E.st-=dt;if(E.st<=0){SND2.swish(n);E.st=.6;}E.ht-=dt;if(E.ht<=0){SND2.hum(n);E.ht=4;}
     const fx=n.x,fz=n.z+n.dir*1.4,dp=Math.hypot(P.x-fx,P.z-fz);
     if(dp<1.7&&S.inv<=0){hurt.src='nina';hurt();P.z+=n.dir*2.5;collide(P,.32);say(pick(['Wer hat hier nicht gewischt?','Aus dem Weg, Kind. Die Walrosse haben Hunger.','Tausend Walrosse. Und du.']),{who:'Nina',pitch:1.6,rate:.7});}
     const d=Math.hypot(P.x-n.x,P.z-n.z);T2.tense=Math.max(T2.tense,d<14?(1-d/14)*.7:0);if(d<6)S.sanity-=dt*1.5;
-    if((n.dir>0&&n.z>E.zEnd)||(n.dir<0&&n.z<E.zEnd)){E.on=false;n.g.visible=false;SND2.swish(n);}}
+    if((n.dir>0&&n.z>E.zEnd)||(n.dir<0&&n.z<E.zEnd)){E.on=false;n.g.visible=false;SND2.swish(n);}}E0.on=NIS.some(n=>n.on);}
   // Walrosse kriechen aus alten Blutlachen
   for(const p of puddles){if(!p.wal&&S.t-(p.born||S.t)>40/k&&WAL.length<3){p.wal=true;mkWalross(p.x,p.z);sub('Aus einer Blutlache kriecht etwas. Es hat Fingernägel.',3);MUSX.hit(.5);}}
   for(let i=WAL.length-1;i>=0;i--){const w=WAL[i];w.t-=dt;w.ph+=dt*5;const dir=navDir(w,P.x,P.z,dt);w.x+=dir.x*1.45*dt;w.z+=dir.z*1.45*dt;collide(w,.5);w.g.position.set(w.x,0,w.z);w.g.rotation.y=Math.atan2(dir.x,dir.z);
@@ -948,7 +957,16 @@ const PUSHA_Q=[
   ['Wer zähmt die Walrosse – und wie?','Nina mit ihrem Besen',['Nina mit ihrem Stock','Ruslan']],
   ['Wer war der erste Charakter des Nina-Universums?','Der Verschlucker',['Das Walross','Die wahre Carolina']],
   ['Welche Sina-Sina-Theorie wurde Herrn Meier erzählt?','Die der wahren Carolina',['Die des Walrosses','Die von Pusha']]];
-function updatePusha(dt){const dx=P.x-(-23.5),dz=P.z-17.6;let a=Math.atan2(dx,dz)-Math.PI;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;
+function startPushaHunt(){PU.hunt=MD.endless?Math.min(30,14+S.t/30):({leicht:12,normal:18,schwer:24,albtraum:30}[S.mode]||18);Object.assign(PU,{st:'hunt',x:-23.5,z:16.2,path:null,bark:0});SND2.howl();SFX.sting();MUSX.hit(1);msg('PUSHA JAGT DICH',2.5);sub('Du hast Pusha warten lassen. Lauf zu Kasse 2!',4);}
+function updatePusha(dt){if(PU.st){const g=PU.g,home=PU.st==='back',tx=home?-23.5:P.x,tz=home?16.2:P.z;
+    if(!home){PU.hunt-=dt;if(PU.hunt<=0||safeOn()){PU.st='back';SND2.howl();sub('Pusha trottet zurück zur Information.',2.5);}}
+    const spd=home?2.4:({leicht:3.0,normal:3.4,schwer:3.8,albtraum:4.2}[S.mode]||3.4);const dir=navDir(PU,tx,tz,dt);PU.x+=dir.x*spd*dt;PU.z+=dir.z*spd*dt;collide(PU,.8);
+    g.position.set(PU.x,Math.abs(Math.sin(S.t*9))*.15,PU.z);g.rotation.set(Math.sin(S.t*9)*.05,Math.atan2(dir.x,dir.z),0);PU.head.rotation.set(-.1,0,Math.sin(S.t*4)*.15);PU.tail.rotation.y=Math.sin(S.t*12)*.6;
+    const d=Math.hypot(P.x-PU.x,P.z-PU.z);T2.tense=Math.max(T2.tense,d<18?1-d/18:0);if(!home&&d<20)T2.chase=Math.max(T2.chase,.8);if(!home&&d<9)S.sanity-=dt*2;
+    PU.bark-=dt;if(PU.bark<=0&&d<30){SND2.howl();PU.bark=rnd(2.5,4.5);}
+    if(!home&&d<1.7&&S.inv<=0)die('pusha');
+    if(home&&Math.hypot(PU.x-tx,PU.z-tz)<.9){PU.st=null;g.position.set(-23.5,0,18.3);g.rotation.set(0,Math.PI,0);}return;}
+  const dx=P.x-(-23.5),dz=P.z-17.6;let a=Math.atan2(dx,dz)-Math.PI;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;
   PU.head.rotation.y+=(clamp(a,-1.1,1.1)-PU.head.rotation.y)*Math.min(1,dt*2);PU.head.rotation.z=EV.pusha.on?Math.sin(S.t*.7)*.5:.25+Math.sin(S.t*.3)*.08;PU.tail.rotation.y=Math.sin(S.t*1.3)*.3;}
 function startQuiz(){const qs=[...PUSHA_Q].sort(()=>Math.random()-.5).slice(0,3).map(([q,r,w])=>{const opts=[r,...w].sort(()=>Math.random()-.5);return{q,opts,ok:opts.indexOf(r)};});
   S.quiz={qs,i:0,wrong:0};$('quiz').classList.remove('hide');showQuiz();say('Beantworte meine Fragen, Richard.',{who:'Pusha',pitch:.3,rate:.7});}
@@ -983,7 +1001,7 @@ function updateMasik(dt){const E=EV.masik;
   if(S.masik>0){S.masik-=dt;MAG.g.visible=true;const a=P.yaw-.5;MAG.g.position.set(P.x-Math.sin(a)*1.6,1.7+Math.sin(S.t*2)*.1,P.z-Math.cos(a)*1.6);MAG.g.rotation.y=P.yaw+Math.PI;MAG.segs.forEach((s,i)=>s.rotation.x=Math.sin(S.t*3+i)*.3);if(S.masik<=0){MAG.g.visible=false;sub('Masiks Schutz ist vorbei.',2);}}
   else MAG.g.visible=false;}
 function repelAll(){SND2.hiss(P);MUSX.hit(.8);msg('MASIK SCHÜTZT DICH',1.5,'#80ffa8');const far=spotNear(P.x,P.z,20,32,true)||nodes[0];if(BE.active&&Math.hypot(BE.x-P.x,BE.z-P.z)<12){const f2=spotNear(P.x,P.z,30,45,true);if(f2){BE.x=f2.x;BE.z=f2.z;BE.state='roam';BE.tired=6;BE.path=null;}}
-  if(Math.hypot(MG.x-P.x,MG.z-P.z)<3){MG.x=far.x;MG.z=far.z;MG.state='wander';MG.path=null;}if(Math.hypot(CA.x-P.x,CA.z-P.z)<3){CA.x=CA.home.x;CA.z=CA.home.z;CA.state='sleep';CA.path=null;}}
+  if(Math.hypot(MG.x-P.x,MG.z-P.z)<3){MG.x=far.x;MG.z=far.z;MG.state='wander';MG.path=null;}for(const c of CAS)if(c.active&&Math.hypot(c.x-P.x,c.z-P.z)<3){c.x=c.home.x;c.z=c.home.z;c.state='sleep';c.path=null;}}
 
 
 // ---------- Bernhard der Verschlucker: ein Bauch, der ein Mund ist ----------
@@ -1052,7 +1070,7 @@ function updateBernhard(dt,k){const cf=BER[S.mode],b=BE;if(!cf)return;
 function safeOn(){return S.state==='play'&&S.safe>0&&Math.hypot(P.x-SAFE.x,P.z-SAFE.z)<SAFE.r;}
 function updateSafe(dt){const inS=Math.hypot(P.x-SAFE.x,P.z-SAFE.z)<SAFE.r;const mx=MD.safe||25;
   if(inS&&S.safe>0){S.safe=Math.max(0,S.safe-dt);S.sanity=Math.min(100,S.sanity+dt*.6);if(S.safe===0){msg('DIE KASSE SCHÜTZT NICHT MEHR',1.8);SFX.buzz();}
-    for(const o of [MG,CA,CR,BE,...MQS,...WAL]){if(!o.g||!o.g.visible)continue;const ox=o.x-SAFE.x,oz=o.z-SAFE.z,od=Math.hypot(ox,oz)||.01,R=SAFE.r+(o===BE?2.6:1.5);if(od<R){o.x=SAFE.x+ox/od*R;o.z=SAFE.z+oz/od*R;o.g.position.x=o.x;o.g.position.z=o.z;}}}
+    for(const o of [MG,...CAS,CR,BE,...MQS,...WAL]){if(!o.g||!o.g.visible)continue;const ox=o.x-SAFE.x,oz=o.z-SAFE.z,od=Math.hypot(ox,oz)||.01,R=SAFE.r+(o===BE?2.6:1.5);if(od<R){o.x=SAFE.x+ox/od*R;o.z=SAFE.z+oz/od*R;o.g.position.x=o.x;o.g.position.z=o.z;}}}
   else if(!inS)S.safe=Math.min(mx,S.safe+dt/4);
   SAFE.ring.material.color.setHex(S.safe<=0?0xff2020:inS?0x9fffb0:0x40ff80);SAFE.ring.material.opacity=.4+.2*Math.sin(S.t*3);}
 // ---------- Einräumen: Bestellungen, Paletten, Kartons ----------
@@ -1072,27 +1090,40 @@ function deliver(o){S.carry=null;carryMesh.visible=false;o.done=true;ORD=ORD.fil
   invalidateShelf(o.i,o.j);newOrder();if(Math.random()<.35)setTimeout(()=>{if(S.state==='play')say(pick(STOCKLINES),{who:'Durchsage'});},1200);}
 let NAVT=null;
 function navTarget(){NAVT=null;const c=S.carry;
-  if(c&&c.ord&&!c.ord.done){const s=c.ord.s;NAVT={x:s.x,z:clamp(P.z,s.z0,s.z1),t:ordLabel(c.ord).toUpperCase()};}
+  if(PU.st==='hunt'&&!safeOn()){NAVT={x:SAFE.x,z:SAFE.z,t:'FLIEH ZU KASSE 2',u:1};return;}
+  if(c&&c.ord&&!c.ord.done){const s=c.ord.s;NAVT={x:s.x,z:clamp(P.z,s.z0,s.z1),t:'BRING ES HIN: '+ordLabel(c.ord).toUpperCase()};}
+  else if(!c&&EV.pusha.on&&!S.quiz){NAVT={x:-23.5,z:14.3,t:'INFORMATION · PUSHA',u:1};}
+  else if(!c&&CU&&CU.state==='wait'&&!S.checkout){NAVT={x:REG.x,z:REG.z,t:'KASSE 2 · KUNDE WARTET'};}
   else if(!c&&ORD.length){let b=PALS[0],bd=1e9;for(const p of PALS){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<bd){bd=d;b=p;}}NAVT={x:b.x,z:b.z,t:'WARE HOLEN · PALETTE'};}}
-function navHud(){const el=$('nav');if(!NAVT||S.state!=='play'){el.classList.add('hide');return;}const dx=NAVT.x-P.x,dz=NAVT.z-P.z,d=Math.hypot(dx,dz);if(d<2.2){el.classList.add('hide');return;}
+const BEAC=(()=>{const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:0xffc84a,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide,fog:false});const c=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,7,12,1,true),m);c.position.y=3.5;g.add(c);
+  const a=new THREE.Mesh(new THREE.ConeGeometry(.32,.6,4),new THREE.MeshBasicMaterial({color:0xffd060,fog:false}));a.rotation.x=Math.PI;a.position.y=2.6;g.add(a);g.userData={c,a,m};g.visible=false;scene.add(g);return g;})();
+function navHud(){const el=$('nav');BEAC.visible=false;if(!NAVT||S.state!=='play'){el.classList.add('hide');return;}const dx=NAVT.x-P.x,dz=NAVT.z-P.z,d=Math.hypot(dx,dz);
+  BEAC.visible=d>1.5;BEAC.position.set(NAVT.x,0,NAVT.z);const col=NAVT.u?0xff4a3a:0xffc84a;BEAC.userData.m.color.setHex(col);BEAC.userData.a.material.color.setHex(col);BEAC.userData.a.position.y=2.5+Math.sin(S.t*3)*.25;BEAC.userData.a.rotation.y+=.04;BEAC.userData.m.opacity=.1+Math.min(.18,d/80);
+  el.classList.toggle('urg',!!NAVT.u);if(d<2.2){el.classList.add('hide');return;}
   el.classList.remove('hide');const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);const a=Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz);
   $('navA').style.transform=`rotate(${a}rad)`;$('navT').textContent=`${NAVT.t} · ${Math.round(d)} m`;}
 
-function startEv2(e){if(e==='nina'){const dir=Math.random()<.5?1:-1;let ax,z0,zEnd,gang;if(CORE_IN(P.x,P.z)){ax=pick([-24,-16,-8,0,8,16,24]);z0=dir>0?-15:10;zEnd=dir>0?10:-15;gang=ROWX.findIndex(x=>x>ax)+1||7;}else{ax=aisleX(P.x);z0=clamp(P.z-dir*24,BZ0+2,BZ1-2);zEnd=clamp(P.z+dir*24,BZ0+2,BZ1-2);if(Math.abs(ax)<31.5){z0=Math.min(z0,Z0-2);zEnd=Math.min(zEnd,Z0-2);}gang=Math.round((ax-GC0-4)/GSTEP)+1;}
-  Object.assign(EV.nina,{on:true,st:0,ht:0,zEnd});NI.x=ax;NI.z=z0;NI.dir=dir;NI.g.visible=true;SFX.chime();setTimeout(()=>{if(S.state==='play'&&EV.nina.on)say(`Nina kehrt jetzt Gang ${gang}. Bitte nicht im Weg stehen.`,{who:'Durchsage'});},2000);}
-  else if(e==='pusha'){Object.assign(EV.pusha,{on:true,t:70,max:70});SND2.howl();setTimeout(()=>{if(S.state==='play'&&EV.pusha.on)say('Pusha wartet an der Information. Er hat Fragen. Er hat immer Fragen.',{who:'Durchsage'});},2500);}
+function ninaCount(){if(S.mode==='endlos')return Math.min(10,3+Math.floor(S.t/90));return {leicht:3,normal:5,schwer:7,albtraum:10}[S.mode]||3;}
+function startEv2(e){if(e==='nina'){const cnt=ninaCount(),A=[-24,-16,-8,0,8,16,24],o0=(Math.random()*7)|0,gangs=[];const core=CORE_IN(P.x,P.z);
+  for(let i=0;i<cnt;i++){let n=NIS[i];if(!n){n=mkNina();NIS.push(n);}let dir=Math.random()<.5?1:-1,ax,z0,zEnd,gang;
+    if(core){ax=A[(o0+i)%7];if(i>=7)dir=-NIS[i-7].dir;z0=dir>0?-15:10;zEnd=dir>0?10:-15;gang=ROWX.findIndex(x=>x>ax)+1||7;}
+    else{const off=[0,1,-1,2,-2,3,-3,4,-4,5][i]||0;ax=aisleX(P.x+off*GSTEP);z0=clamp(P.z-dir*24,BZ0+2,BZ1-2);zEnd=clamp(P.z+dir*24,BZ0+2,BZ1-2);if(Math.abs(ax)<31.5){z0=Math.min(z0,Z0-2);zEnd=Math.min(zEnd,Z0-2);}gang=Math.round((ax-GC0-4)/GSTEP)+1;}
+    if(i===0&&!core&&Math.abs(P.z-z0)<6)z0=clamp(P.z-dir*24,BZ0+2,BZ1-2);
+    Object.assign(n,{on:true,st:rnd(0,.6),ht:rnd(0,4),zEnd,x:ax,z:z0,dir,path:null});n.g.visible=true;if(!gangs.includes(gang))gangs.push(gang);}
+  EV.nina.on=true;SFX.chime();msg(cnt+' NINAS KEHREN',2.2);setTimeout(()=>{if(S.state==='play'&&EV.nina.on)say(`Nina kehrt jetzt Gang ${gangs[0]}. Bitte nicht im Weg stehen.`,{who:'Durchsage'});},2000);}
+  else if(e==='pusha'){Object.assign(EV.pusha,{on:true,t:60,max:60});SND2.howl();setTimeout(()=>{if(S.state==='play'&&EV.pusha.on)say('Pusha wartet an der Information. Er hat Fragen. Er hat immer Fragen.',{who:'Durchsage'});},2500);}
   else if(e==='masik')spawnMasik();}
 function updateMonsters2(dt,k){T2.tense=0;T2.chase=0;updateCarolina(dt,k);updateNina(dt,k);updatePusha(dt);updateMasik(dt);updateBernhard(dt,k);updateCaptain(dt,k);updateSafe(dt);
-  if(EV.pusha.on&&!S.quiz){EV.pusha.t-=dt;if(EV.pusha.t<=0){EV.pusha.on=false;S.sanity-=10;SND2.howl();sub('Pusha ist enttäuscht. Seine Augen folgen dir trotzdem.',3);}}
+  if(EV.pusha.on&&!S.quiz){EV.pusha.t-=dt;if(EV.pusha.t<=0){EV.pusha.on=false;S.sanity-=10;startPushaHunt();}}
   if(MG.cape)MG.cape.rotation.x=MG.state==='chase'?-1.1:.12+Math.sin(S.t*1.5)*.05;}
-function resetMonsters2(){CA.active=false;CA.g.visible=false;CA.state='sleep';CA.path=null;NI.g.visible=false;WAL.forEach(w=>scene.remove(w.g));WAL.length=0;MA.g.visible=false;MAG.g.visible=false;S.masik=0;BE.active=false;BE.g.visible=false;BE.state='roam';BE.path=null;BE.lx=undefined;BE.wt=null;BE.talkT=10;BE.tired=0;S.quiz=null;$('quiz').classList.add('hide');P.noise=0;NOISE=null;}
+function resetMonsters2(){CAS.forEach(c=>{c.active=false;c.g.visible=false;c.state='sleep';c.path=null;c.head.scale.setScalar(1);});NIS.forEach(n=>{n.on=false;n.g.visible=false;});PU.st=null;PU.g.position.set(-23.5,0,18.3);PU.g.rotation.set(0,Math.PI,0);if(MG.cool)MG.cool=0;WAL.forEach(w=>scene.remove(w.g));WAL.length=0;MA.g.visible=false;MAG.g.visible=false;S.masik=0;BE.active=false;BE.g.visible=false;BE.state='roam';BE.path=null;BE.lx=undefined;BE.wt=null;BE.talkT=10;BE.tired=0;S.quiz=null;$('quiz').classList.add('hide');P.noise=0;NOISE=null;}
 function tasks2(T,bar){if(BE.active&&BE.state==='suck')T.push('<div class="task u">BERNHARD SAUGT – brich die Sicht! LAUF!</div>');else if(BE.active&&Math.hypot(BE.x-P.x,BE.z-P.z)<20)T.push('<div class="task">Bernhard der Verschlucker ist in der Nähe</div>');
   {const inS=Math.hypot(P.x-SAFE.x,P.z-SAFE.z)<SAFE.r;if(inS)T.push(S.safe>0?`<div class="task" style="border-color:#4f8;color:#9fffc0">SICHER an Kasse 2 – noch ${Math.ceil(S.safe)}s</div>`:'<div class="task u">Die Kasse schützt dich nicht mehr</div>');}
-if(EV.pusha.on)T.push(`<div class="task u">Pusha hat Fragen – Information${bar(EV.pusha.t/EV.pusha.max)}</div>`);
+if(EV.pusha.on)T.push(`<div class="task u">Pusha hat Fragen – Information${bar(EV.pusha.t/EV.pusha.max)}</div>`);if(PU.st==='hunt')T.push('<div class="task u">PUSHA JAGT DICH – lauf zu Kasse 2!</div>');
   if(EV.masik.on)T.push(`<div class="task u">Masik verrät dich an Ruslan – leuchte ihn an!</div>`);
-  if(EV.nina.on)T.push(`<div class="task">Nina kehrt – geh ihr aus dem Weg</div>`);
+  if(EV.nina.on)T.push(`<div class="task">Nina kehrt – geh ihr aus dem Weg (${NIS.filter(n=>n.on).length})</div>`);
   if(WAL.length)T.push(`<div class="task u">Walrosse (${WAL.length}) – wisch das Blut auf!</div>`);
-  if(CA.active&&CA.state==='hunt')T.push(`<div class="task u">Die wahre Carolina hört dich – NICHT RENNEN</div>`);
+  if(CAS.some(c=>c.active&&c.state==='hunt'))T.push(`<div class="task u">Die wahre Carolina hört dich – NICHT RENNEN</div>`);
   if(S.masik>0)T.push(`<div class="task" style="border-color:#80ffa8;color:#9fffc0">🐈‍⬛ Masiks Schutz: ${Math.ceil(S.masik)}s</div>`);}
 
 // ================= UPDATE =================
@@ -1102,8 +1133,8 @@ function updatePlayer(dt){P.noise=0;
   let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyD||keys.ArrowRight)s++;if(keys.KeyA||keys.ArrowLeft)s--;f+=-joy.y;s+=joy.x;
   const len=Math.hypot(f,s);if(len>1){f/=len;s/=len;}const moving=len>.15;
   let sprint=(keys.ShiftLeft||keys.ShiftRight||touchSprint)&&moving&&!S.exhausted&&f>0;
-  if(sprint){S.stamina-=dt/6;if(S.stamina<=0){S.stamina=0;S.exhausted=true;sub('Richard bekommt keine Luft mehr.',1.5);}}else{S.stamina=Math.min(1,S.stamina+dt/(moving?11:7));if(S.exhausted&&S.stamina>.35)S.exhausted=false;}
-  const sp=(sprint?6:3.1)*(S.carry?.92:1)*(S.exhausted?.75:1);P.noise=moving?(sprint?22:6):0;
+  if(sprint){S.stamina-=dt/8;if(S.stamina<=0){S.stamina=0;S.exhausted=true;sub('Richard bekommt keine Luft mehr.',1.5);}}else{S.stamina=Math.min(1,S.stamina+dt/(moving?8:5));if(S.exhausted&&S.stamina>.35)S.exhausted=false;}
+  const sp=(sprint?6:3.1)*(S.carry?.92:1)*(S.exhausted?.85:1);P.noise=moving?(sprint?22:6):0;
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
   P.x+=(fx*f+rx*s)*sp*dt;P.z+=(fz*f+rz*s)*sp*dt;collide(P,.32);
   if(moving){P.bob+=dt*sp*2.3;const b=Math.sin(P.bob);if(P.lastBob>-.95&&b<=-.95)SFX.step();P.lastBob=b;}
@@ -1113,16 +1144,18 @@ function updateCamera(dt){S.shake=Math.max(0,S.shake-dt);const sh=S.shake*.08;co
   camera.rotation.set(P.pitch,P.yaw,Math.sin(S.t*.7)*.04*ins*ins);}
 function updateManager(dt,k){const m=MG;
   if(!m.active){if(S.t>=MD.mstart)spawnManager();else return;}
-  const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||.01;
+  const dx=P.x-m.x,dz=P.z-m.z,d=Math.hypot(dx,dz)||.01;m.cool=(m.cool||0)-dt;if(m.state!=='chase')m.chT=0;
   const lit=S.flash&&S.battery>0;let sight=MD.sight*(lit?1.2:1)*(S.power?1:(lit?.85:.5));
   const fwdx=Math.sin(m.g.rotation.y),fwdz=Math.cos(m.g.rotation.y);const facing=(fwdx*dx+fwdz*dz)/d;
-  const sees=d<sight&&(facing>.05||d<5||m.state==='stare')&&segClear(m.x,m.z,P.x,P.z,.05,true);
+  const sees=m.cool<=0&&d<sight&&(facing>.05||d<5||m.state==='stare')&&segClear(m.x,m.z,P.x,P.z,.05,true);
   if(sees){if(m.state==='wander'||m.state==='search'){if(d>7&&m.state==='wander'){m.state='stare';m.stareT=MD.hint?1.7:1.1;m.tilt=0;}else m.state='chase';
       if(S.t-m.lastSting>9){SFX.sting();MUSX.hit(.8);m.lastSting=S.t;}}
     m.lx=P.x;m.lz=P.z;m.lost=0;}
   const spdK=1+(k-1)*.12;let tx=m.x,tz=m.z,spd=0;
   if(m.state==='stare'){m.stareT-=dt;if(m.stareT<=0){m.state='chase';SFX.mini();SFX.laugh(m);}}
-  else if(m.state==='chase'){if(!sees){m.lost+=dt;if(m.lost>3.5)m.state='search';}tx=m.lx;tz=m.lz;spd=MD.chase*spdK*(S.power?1:1.12);}
+  else if(m.state==='chase'){m.chT+=dt;if(!sees){m.lost+=dt;if(m.lost>2)m.state='search';}tx=m.lx;tz=m.lz;spd=MD.chase*(1+(k-1)*.05)*(S.power?1:1.05)*(d>12?.9:1);
+    if(!S.ruslanTip){S.ruslanTip=1;sub('TIPP: Lauf um eine Ecke! Sieht Ruslan dich 2 Sekunden nicht, verliert er dich.',5);}
+    if(m.chT>(MD.endless?11+Math.min(8,S.t/60):({leicht:8,normal:11,schwer:14,albtraum:17}[S.mode]||11))){m.state='wander';m.wt=spotNear(m.x,m.z,15,30)||pick(nodes);m.cool=6;m.chT=0;SFX.laugh(m);sub('Ruslan verliert das Interesse. Für den Moment.',2.5);}}
   else if(m.state==='search'){tx=m.lx;tz=m.lz;spd=MD.walk*1.4*spdK;if(Math.hypot(tx-m.x,tz-m.z)<1.2){m.state='wander';m.wt=null;}}
   else{if(!m.wt||Math.hypot(m.wt.x-m.x,m.wt.z-m.z)<1.3){m.wt=(Math.random()<.6?spotNear(P.x,P.z,3,16):spotNear(m.x,m.z,4,24))||pick(nodes);}tx=m.wt.x;tz=m.wt.z;spd=MD.walk*spdK*(S.power?1:1.3);}
   if(S.checkout&&MD.hint)spd*=.5;
@@ -1264,11 +1297,11 @@ const KILLS={
       else if(t<4.4){if(!K.hit){K.hit=1;kBlood(14,.5,.6,true);kBurst(camera.position,30,3);SFX.scream();SND2.thud(w);S.shake=1;}const u=ease((t-2.4)/2);const hp=w.head.getWorldPosition(V(0,0,0));kCam(V(base.x,1.6,base.z).lerp(hp.clone().add(V(0,.2,0)).addScaledVector(f,-.7),u).add(V(rnd(-.03,.03),u*.5,rnd(-.03,.03))),hp,Math.sin(t*3)*.3);kTint('#300000',u*.25);}
       else{const hp=w.head.getWorldPosition(V(0,0,0));const ch=Math.sin((t-4.4)*5);w.head.rotation.x=-.5-Math.abs(ch)*.6;kCam(hp.clone().addScaledVector(f,-.35).add(V(0,.1,0)),hp,ch*.15);if(ch>.95&&!K.c){K.c=1;kBlood(6,.5,.5);kBurst(hp,12,2);noise(.3,{vol:.5,f:400});}if(ch<.5)K.c=0;kTint('#000',ease((t-5.6)/1.6));}
       return t<K.dur;}},
-  carolina:{dur:5.6,init(K){CA.g.visible=true;},run(K,t){const f=K.f,base=K.base;CA.g.position.copy(base).addScaledVector(f,1.8-ease(t/1.4)*.9);CA.g.rotation.y=P.yaw;
+  carolina:{dur:5.6,init(K){CAS.forEach(c=>c.g.visible=false);CA.g.visible=true;CA.head.scale.setScalar(1);},run(K,t){const f=K.f,base=K.base;CA.g.position.copy(base).addScaledVector(f,1.8-ease(t/1.4)*.9);CA.g.rotation.y=P.yaw;
       const r=ease(t/1);CA.armL.rotation.x=CA.armR.rotation.x=-r*1.7;CA.jaw.rotation.x=ease((t-1.5)/1.2)*1.3;CA.head.scale.setScalar(1+ease((t-1.4)/1.5)*.6);
       const hp=CA.head.getWorldPosition(V(0,0,0));const u=ease((t-1.6)/2.4);kCam(V(base.x,1.6+ease(t/1.4)*.5,base.z).lerp(hp.clone().addScaledVector(f,-.25),u),hp,Math.sin(t*14)*.02);
       if(t>1.6&&!K.s){K.s=1;SFX.scream();}if(t>3.4){kVig(ease((t-3.4)/1),'rgba(20,0,0,1)');if(Math.random()<.2)kBlood(2);}if(t>4.4)kTint('#000',ease((t-4.4)/1));return t<K.dur;}},
-  nina:{dur:5.4,init(K){NI.g.visible=true;K.br=mkBroom();scene.add(K.br);},run(K,t,dt){const f=K.f,base=K.base;NI.g.position.copy(base).addScaledVector(f,1.5);NI.g.rotation.y=P.yaw;
+  nina:{dur:5.4,init(K){NIS.forEach(n=>n.g.visible=false);NI.g.visible=true;K.br=mkBroom();scene.add(K.br);},run(K,t,dt){const f=K.f,base=K.base;NI.g.position.copy(base).addScaledVector(f,1.5);NI.g.rotation.y=P.yaw;
       const th=ease((t-.9)/.35);const eye=V(base.x,1.6,base.z);const start=eye.clone().addScaledVector(f,1.2).add(V(0,-.5,0));K.br.position.copy(start).lerp(eye.clone().add(V(0,-.35,0)),th);K.br.lookAt(K.br.position.clone().addScaledVector(f,-1));
       if(t>1.25){if(!K.hit){K.hit=1;SFX.scream();S.shake=1;kBlood(10,.5,.9,true);kBurst(eye.clone().add(V(0,-.3,0)),25,2);noise(.4,{vol:.6,f:300});}
         // Besen schiebt sich nach oben durch
@@ -1304,7 +1337,20 @@ const KILLS={
       return t<K.dur;},end(K){scene.remove(K.legs);CP.shield.visible=true;CP.fly.visible=false;}}
 };
 function startKill(cause){const k=KILLS[cause];if(!k)return false;const K={c:cause,dur:k.dur,t:0,f:V(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),base:V(P.x,0,P.z)};if(k.init&&k.init(K)===false)return false;KA=K;kClear();jc.classList.add('hide');try{hideHud();}catch(e){}dieT=k.dur;return true;}
-function runKill(dt){if(!KA)return false;KA.t+=dt;const k=KILLS[KA.c];kUpdP(dt);let go=true;try{go=k.run(KA,KA.t,dt);}catch(e){go=false;}if(!go){if(k.end)k.end(KA);KA=null;kClear();jc.classList.add('hide');showDead();}return true;}
+function runKill(dt){if(!KA)return false;KA.t+=dt;const k=KILLS[KA.c];kUpdP(dt);let go=true;try{go=k.run(KA,KA.t,dt);}catch(e){go=false;}if(!go){if(k.end)k.end(KA);KA=null;kClear();jc.classList.add('hide');if(S.gallery)galNext();else showDead();}return true;}
+// ---------- Tode-Galerie: alle Todesszenen nacheinander ----------
+const GAL=[['mgr','Ruslan'],['carolina','Die wahre Carolina'],['nina','Nina'],['walross','Das Walross'],['bernhard','Bernhard der Verschlucker'],['masik','Masik'],['pusha','Pusha'],['captain','Der Schildkapitän']];let GALQ=[];
+function startGallery(){initAudio();$('menu').classList.add('hide');newGame('normal');hideHud();S.gallery=true;GALQ=GAL.slice();galNext();}
+function galNext(){clearKill();WAL.forEach(w=>scene.remove(w.g));WAL.length=0;resetMonsters2();MG.g.visible=false;BE.g.visible=false;MA.g.visible=false;CP.g.visible=false;
+  if(!GALQ.length||!S.gallery){endGallery();return;}const [c,name]=GALQ.shift();const i=GAL.length-GALQ.length;
+  Object.assign(P,{x:0,z:-2,yaw:0,pitch:0});camera.position.set(0,1.6,-2);camera.rotation.set(0,0,0);if(c==='walross')mkWalross(0,-4.5);
+  $('galN').textContent=i+'/'+GAL.length+' · '+name.toUpperCase();$('galCap').classList.remove('hide');S.state='dying';S.cause=c;try{speechSynthesis.cancel();}catch(e){}
+  if(!startKill(c))galNext();}
+function endGallery(){S.gallery=false;GALQ=[];$('galCap').classList.add('hide');if(KA){KA=null;}clearKill();toMenu();}
+$('galBtn').onclick=e=>{e.stopPropagation();startGallery();};
+addEventListener('keydown',e=>{if(S.gallery&&(e.code==='Escape'||e.code==='Space'||e.code==='Enter')){GALQ=[];endGallery();}});
+addEventListener('pointerdown',e=>{if(S.gallery&&!e.target.closest('#menu')){if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(x){}KA=null;kClear();}galNext();}});
+window.richWarn=()=>{if(window.__rw)return;window.__rw=1;$('warn').classList.remove('hide');};$('warnOk').onclick=e=>{e.stopPropagation();$('warn').classList.add('hide');};
 function clearKill(){if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(e){}}KA=null;kClear();for(const q of KP)scene.remove(q.m);KP.length=0;}
 // ---------- DER SCHILDKAPITÄN (eigene Horror-Figur) ----------
 const CP=(()=>{const c=creature({legLen:1.15,torso:1.0,neck:.16,arm:1.15,finger:.2,w:.74,hs:1.05,skin:0x8a9098,cloth:0x18284a,pants:0x141c30,face:'blank',jawTex:'jaw'});
@@ -1387,13 +1433,13 @@ if(isTouch){const jz=$('joy'),kn=$('knob');let jid=null,lid=null,lx=0,ly=0;
 
 window.RICH={THREE,scene,camera,spot,MG,MQS,canvas,lam,basic,geoBox,ROWX,ROWZ0,ROWZ1,S};
 buildMenu();
-if(DEBUG)window.RE={CA,NI,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWalross,animC,poseDoll,MQS,CH,CR,getCU:()=>CU,MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes,BE,ORD:()=>ORD,PALS,takeCrate,deliver,CHUNKS,navDir,spotNear,safeOn,updateChunks,collide};
+if(DEBUG)window.RE={CA,NI,CAS,NIS,startPushaHunt,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWalross,animC,poseDoll,MQS,CH,CR,getCU:()=>CU,MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes,BE,ORD:()=>ORD,PALS,takeCrate,deliver,CHUNKS,navDir,spotNear,safeOn,updateChunks,collide};
 })();
 </script>
 <script src="advent-core.js?v=20261129b"></script>
 <script src="advent.js?v=20261129a"></script>
 <script src="lang-core.js?v=1"></script>
-<script src="lang.js?v=1"></script>
+<script src="lang.js?v=2"></script>
 <script src="bday.js?v=1"></script>
 </body>
 </html>

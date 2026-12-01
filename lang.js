@@ -122,7 +122,27 @@ DEIN VERSTAND IST ZERBROCHEN|YOUR MIND HAS BROKEN|MINTEA TA S-A FRÂNT|РАЗУ�
 Überlebt:|Survived:|Supraviețuit:|Оцеля:|Hayatta kalma:|Выжил:
 Eingeräumt:|Stocked:|Aranjat:|Подредени:|Dizildi:|Разложено:
 Punkte:|Points:|Puncte:|Точки:|Puan:|Очки:
-Kartons|boxes|cutii|кашона|koli|коробок`;
+Kartons|boxes|cutii|кашона|koli|коробок
+BRING ES HIN|TAKE IT TO|DU-L LA|ЗАНЕСИ ГО|ŞURAYA GÖTÜR|ОТНЕСИ В
+FLIEH ZU KASSE 2|RUN TO CHECKOUT 2|FUGI LA CASA 2|БЯГАЙ КЪМ КАСА 2|KASA 2'YE KAÇ|БЕГИ К КАССЕ 2
+INFORMATION · PUSHA|INFORMATION · PUSHA|INFORMAȚII · PUSHA|ИНФОРМАЦИЯ · ПУША|DANIŞMA · PUSHA|ИНФОРМАЦИЯ · ПУША
+KASSE 2 · KUNDE WARTET|CHECKOUT 2 · CUSTOMER WAITING|CASA 2 · UN CLIENT AȘTEAPTĂ|КАСА 2 · КЛИЕНТ ЧАКА|KASA 2 · MÜŞTERİ BEKLİYOR|КАССА 2 · ЖДЁТ ПОКУПАТЕЛЬ
+PUSHA JAGT DICH – lauf zu Kasse 2!|PUSHA IS HUNTING YOU – run to checkout 2!|PUSHA TE VÂNEAZĂ – fugi la casa 2!|ПУША ТЕ ЛОВИ – бягай към каса 2!|PUSHA SENİ AVLIYOR – kasa 2'ye koş!|ПУША ОХОТИТСЯ НА ТЕБЯ – беги к кассе 2!
+PUSHA JAGT DICH|PUSHA IS HUNTING YOU|PUSHA TE VÂNEAZĂ|ПУША ТЕ ЛОВИ|PUSHA SENİ AVLIYOR|ПУША ОХОТИТСЯ НА ТЕБЯ
+Du hast Pusha warten lassen. Lauf zu Kasse 2!|You kept Pusha waiting. Run to checkout 2!|L-ai lăsat pe Pusha să aștepte. Fugi la casa 2!|Остави Пуша да чака. Бягай към каса 2!|Pusha'yı beklettin. Kasa 2'ye koş!|Ты заставил Пушу ждать. Беги к кассе 2!
+Pusha trottet zurück zur Information.|Pusha trots back to the information desk.|Pusha se întoarce la informații.|Пуша се връща на информацията.|Pusha danışmaya geri dönüyor.|Пуша плетётся обратно к информации.
+Ruslan verliert das Interesse. Für den Moment.|Ruslan loses interest. For now.|Ruslan își pierde interesul. Deocamdată.|Руслан губи интерес. Засега.|Ruslan ilgisini kaybediyor. Şimdilik.|Руслан теряет интерес. Пока что.
+TIPP: Lauf um eine Ecke! Sieht Ruslan dich 2 Sekunden nicht, verliert er dich.|TIP: Run around a corner! If Ruslan can't see you for 2 seconds, he loses you.|SFAT: Fugi după un colț! Dacă Ruslan nu te vede 2 secunde, te pierde.|СЪВЕТ: Завий зад ъгъл! Ако Руслан не те вижда 2 секунди, те губи.|İPUCU: Bir köşeyi dön! Ruslan seni 2 saniye görmezse kaybeder.|СОВЕТ: Сверни за угол! Если Руслан не видит тебя 2 секунды, он тебя теряет.
+Irgendwo wacht noch eine Carolina auf.|Somewhere another Carolina wakes up.|Undeva se mai trezește o Carolina.|Някъде се събужда още една Каролина.|Bir yerlerde bir Carolina daha uyanıyor.|Где-то просыпается ещё одна Каролина.
+NINAS KEHREN|NINAS ARE SWEEPING|NINE MĂTURĂ|НИНИ МЕТАТ|NINA'LAR SÜPÜRÜYOR|НИНЫ ПОДМЕТАЮТ
+💀 ALLE TODE ANSEHEN|💀 WATCH ALL DEATHS|💀 VEZI TOATE MORȚILE|💀 ВИЖ ВСИЧКИ СМЪРТИ|💀 TÜM ÖLÜMLERİ İZLE|💀 СМОТРЕТЬ ВСЕ СМЕРТИ
+⚠ WARNUNG ⚠|⚠ WARNING ⚠|⚠ AVERTISMENT ⚠|⚠ ПРЕДУПРЕЖДЕНИЕ ⚠|⚠ UYARI ⚠|⚠ ПРЕДУПРЕЖДЕНИЕ ⚠
+Dies ist ein HORROR-SPIEL.|This is a HORROR GAME.|Acesta este un JOC HORROR.|Това е ХОРЪР ИГРА.|Bu bir KORKU OYUNUDUR.|Это ХОРРОР-ИГРА.
+Es enthält plötzliche Jumpscares, laute Schreie, Blut und gruselige Todesszenen.|It contains sudden jumpscares, loud screams, blood and creepy death scenes.|Conține jumpscare-uri bruște, țipete puternice, sânge și scene de moarte înfricoșătoare.|Съдържа внезапни jumpscare-и, силни писъци, кръв и страшни сцени на смърт.|Ani jumpscare'ler, yüksek çığlıklar, kan ve ürkütücü ölüm sahneleri içerir.|Содержит внезапные скримеры, громкие крики, кровь и жуткие сцены смерти.
+Nicht für kleine Kinder. Nicht spielen, wenn du dich leicht erschreckst.|Not for small children. Don't play if you scare easily.|Nu este pentru copii mici. Nu juca dacă te sperii ușor.|Не е за малки деца. Не играй, ако се плашиш лесно.|Küçük çocuklar için değildir. Kolay korkuyorsan oynama.|Не для маленьких детей. Не играй, если легко пугаешься.
+Tipp: Lautstärke am Anfang etwas leiser stellen.|Tip: turn the volume down a little at first.|Sfat: dă volumul puțin mai încet la început.|Съвет: намали малко звука в началото.|İpucu: başta sesi biraz kıs.|Совет: сначала немного убавь громкость.
+ICH HAB VERSTANDEN|I UNDERSTAND|AM ÎNȚELES|РАЗБРАХ|ANLADIM|ПОНЯТНО
+ESC / Klick = Überspringen · alle Tode nacheinander|ESC / click = skip · all deaths in a row|ESC / click = sari · toate morțile la rând|ESC / клик = пропусни · всички смърти поред|ESC / tıkla = atla · tüm ölümler sırayla|ESC / клик = пропустить · все смерти подряд`;
   const msgs = [
     [/^\+(\d+) EINGERÄUMT$/, ['+$1 STOCKED', '+$1 ARANJAT', '+$1 ПОДРЕДЕНО', '+$1 DİZİLDİ', '+$1 РАЗЛОЖЕНО']]
   ];
@@ -145,6 +165,7 @@ Kartons|boxes|cutii|кашона|koli|коробок`;
   const PRICE = ['0,99 €', '0,98 €', '1,19 €', '0,89 €', '0,79 €', '1,98 €'];
   window.LANG = LangKit.create({
     key: 'richard', data, msgs, css,
+    onDone() { if (window.richWarn) setTimeout(window.richWarn, 300); },
     render(root, LANGS, cur, choose) {
       root.insertAdjacentHTML('beforeend', '<div class="lk-h">RICHARDS<br>EINKAUFSZENTRUM</div><div class="lk-s"></div><div class="lk-g"></div>');
       const g = root.querySelector('.lk-g'), s = root.querySelector('.lk-s');
