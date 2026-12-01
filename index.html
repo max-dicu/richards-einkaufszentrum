@@ -686,7 +686,7 @@ addEventListener('keydown',()=>{if(S.state==='menu')initAudio();});
 let voice=null;function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^de/i.test(v.lang))||null;}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
 let subT=0;function sub(t,dur=4){$('sub').textContent=t;subT=dur;}
-function say(text,o={}){sub((o.who?o.who+': ':'')+text,2.5+text.length*.065);try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(voice)u.voice=voice;u.pitch=o.pitch??.05;u.rate=o.rate??.72;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+function say(text,o={}){if(window.LANG)text=LANG.tr(text);sub((o.who?o.who+': ':'')+text,2.5+text.length*.065);try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const sl=window.LANG?LANG.speech():'de-DE';u.lang=sl;if(sl==='de-DE'){if(voice)u.voice=voice;}else{try{const vv=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.slice(0,2)===sl.slice(0,2));if(vv)u.voice=vv;}catch(e){}}u.pitch=o.pitch??.05;u.rate=o.rate??.72;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
 let msgT=0;function msg(t,dur=2.5,col='#d01818'){const m=$('msg');m.textContent=t;m.style.color=col;msgT=dur;}
 
 // ================= TEXT POOLS =================
@@ -1296,5 +1296,7 @@ if(DEBUG)window.RE={CA,NI,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWa
 </script>
 <script src="advent-core.js?v=20261129b"></script>
 <script src="advent.js?v=20261129a"></script>
+<script src="lang-core.js?v=1"></script>
+<script src="lang.js?v=1"></script>
 </body>
 </html>
