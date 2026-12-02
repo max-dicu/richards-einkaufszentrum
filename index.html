@@ -803,9 +803,14 @@ function finishCheckout(){S.checkout=null;$('ck').classList.add('hide');S.score+
 function leaveCheckout(){if(!S.checkout)return;S.checkout=null;$('ck').classList.add('hide');}
 
 // ================= EVENTS =================
-function triggerEvent(){const k=diffK();const opts=[];
+function triggerEvent(){triggerEvent0();fairAll();}
+const TIMED=['freezer','phone','child','mark','pusha','masik'];
+function evCap(){return {leicht:1,normal:2,schwer:2,albtraum:3,endlos:S.t<240?1:S.t<600?2:3}[S.mode]||2;}
+function evPos(k){if(k==='freezer')return[freezer.x,freezer.z];if(k==='phone')return[-23.3,15];if(k==='child')return[CH.g.position.x,CH.g.position.z];if(k==='mark')return[EV.mark.x,EV.mark.z];if(k==='pusha')return[-23.5,14.3];if(k==='masik'){const m=MAS.find(q=>q.on);return m?[m.x,m.z]:null;}return null;}
+function fairAll(){for(const k of TIMED){const E=EV[k];if(!E)continue;if(!E.on){E.fair=0;continue;}if(E.fair)continue;E.fair=1;const p=evPos(k);if(!p)continue;const need=Math.hypot(p[0]-P.x,p[1]-P.z)*1.4/3.3+12;if(E.t<need){E.t=need;if(E.max!==undefined)E.max=need;}}}
+function triggerEvent0(){const k=diffK();const opts=[];
   if(S.power&&S.t>40)opts.push('power');if(!EV.freezer.on)opts.push('freezer','freezer');if(!EV.phone.on)opts.push('phone','phone');if(!EV.child.on)opts.push('child');if(!EV.mark.on)opts.push('mark');opts.push('puddle','announce');if(!EV.nina.on)opts.push('nina');if(!EV.pusha.on&&!PU.st)opts.push('pusha','pusha');if(!EV.masik.on&&MG.active)opts.push('masik','masik');if(S.sanity<70)opts.push('hallu');
-  const e=pick(opts);
+  const busy=TIMED.filter(q=>EV[q]&&EV[q].on).length>=evCap();const e=pick(busy?opts.filter(o=>!TIMED.includes(o)):opts)||'announce';
   if(e==='power'){S.power=false;EV.power.on=true;SFX.pdown();MUSX.hit(.9);msg('STROMAUSFALL',2.5);setTimeout(()=>{if(S.state==='play')SFX.laugh({x:MG.x,z:MG.z});},1800);}
   else if(e==='freezer'){EV.freezer.on=true;EV.freezer.t=EV.freezer.max=55/Math.sqrt(k);EV.freezer.kn=0;freezer.target=1;SFX.creak({x:freezer.x,z:-24});sub('Irgendwo im Lager quietscht eine schwere Tür.');}
   else if(e==='phone'){EV.phone.on=true;EV.phone.t=EV.phone.max=22;EV.phone.rt=0;}
@@ -959,8 +964,35 @@ const PUSHA_Q=[
   ['Wofür ist Pusha bekannt?','Pusha Blue',['Ein Hund zu sein','Nicht mächtig zu sein']],
   ['Wie viele Walrosse gibt es?','1000 – fast unmöglich zu zählen in einem See',['2','Eine Million']],
   ['Wer zähmt die Walrosse – und wie?','Nina mit ihrem Besen',['Nina mit ihrem Stock','Ruslan']],
-  ['Wer war der erste Charakter des Nina-Universums?','Der Verschlucker',['Das Walross','Die wahre Carolina']],
-  ['Welche Sina-Sina-Theorie wurde Herrn Meier erzählt?','Die der wahren Carolina',['Die des Walrosses','Die von Pusha']]];
+  ['Wer war der erste Charakter des Sina-Sina-Universums?','Der Verschlucker',['Das Walross','Die wahre Carolina']],
+  ['Welche Sina-Sina-Theorie wurde Herrn Meier erzählt?','Die der wahren Carolina',['Die des Walrosses','Die von Pusha']],
+  ['Warum sollst du vor der wahren Carolina nicht rennen?','Sie hört dich',['Sie ist schneller als du','Sie mag keinen Sport']],
+  ['Wo in diesem Laden bist du kurz sicher?','An Kasse 2',['An Kasse 1','Im Kühlraum']],
+  ['Seit wann hat Richards Einkaufszentrum geöffnet?','Seit 1998',['Seit 1999','Seit gestern']],
+  ['An welches Jahr kann sich Richard nicht erinnern?','1999',['1998','2026']],
+  ['Wem verrät Masik, wo du bist?','Ruslan',['Pusha','Der Polizei']],
+  ['Was hilft gegen Masik auf dem Regal?','Ihn anleuchten',['Ihn streicheln','Ihm Thunfisch geben']],
+  ['Wo wohnen die Kunden von 1998 heute?','In Bernhards Bauch',['Im Lager','In Kasse 2']],
+  ['Wie viele Augen hat Masik, wenn er böse ist?','Sechs',['Zwei','Keins']],
+  ['Was isst Richard am liebsten?','Borschtsch und Hummus',['Walross-Schnitzel','Nur Kartons']],
+  ['Worauf reitet Daniel?','Auf einem Capybara',['Auf einem Walross','Auf Pusha']],
+  ['Was macht Grimmel mit dem Schnee, den Sophie schaufelt?','Er schaufelt alles wieder zu',['Er isst ihn','Er verkauft ihn']],
+  ['Was macht Ruslan, bevor er losrennt?','Er lächelt',['Er weint','Er macht eine Durchsage']],
+  ['Woraus kriechen die Walrosse im Laden?','Aus Blutlachen',['Aus dem Kühlschrank','Aus der Kasse']],
+  ['Wie wirst du ein Walross am schnellsten los?','Das Blut aufwischen',['Es anschreien','Ihm einen Fisch geben']],
+  ['Was ist Pusha?','Ein riesiger Hund mit Menschenaugen',['Ein kleiner Hund','Ein Walross im Kostüm']],
+  ['Wann hat Viktor Geburtstag?','Am 10. Dezember',['Am 24. Dezember','Jeden Tag']],
+  ['Wer schaut immer nur zu und sagt nie etwas?','Der Zeuge',['Der Verschlucker','Herr Meier']],
+  ['Womit kämpft der Krücken-Kämpfer aus Sina Sina?','Mit Krücken',['Mit einem Besen','Mit Hummus']],
+  ['Was sagt Nina, wenn du im Weg stehst?','Wer hat hier nicht gewischt?',['Lauf, Richard!','Kasse 2, bitte!']],
+  ['Was ist bei Bernhard dem Verschlucker so riesig?','Sein Bauch',['Seine Nase','Sein Einkaufswagen']],
+  ['Wie lange beschützt dich Masik, wenn du alle Fragen richtig hast?','Eine Minute',['Eine Stunde','Für immer']],
+  ['Welche Katze will in Sophies Winter immer gestreichelt werden?','Mathilda',['Masik','Pusha']],
+  ['Was darf Richard laut Mitarbeiterakte nicht?','Die Filiale verlassen',['Hummus essen','Schlafen']],
+  ['Was hat die wahre Carolina, das man besser nicht sieht?','Ihren Bauch',['Ihre Schuhe','Ihren Führerschein']],
+  ['Was passiert, wenn du Pusha zu lange warten lässt?','Er jagt dich',['Er schläft ein','Er geht nach Hause']],
+  ['Was trägt Ruslan auf dem Rücken?','Einen zerfetzten Umhang',['Einen Rucksack voller Walrosse','Einen Einkaufskorb']]
+];
 function startPushaHunt(){PU.hunt=MD.endless?Math.min(30,14+S.t/30):({leicht:12,normal:18,schwer:24,albtraum:30}[S.mode]||18);Object.assign(PU,{st:'hunt',x:-23.5,z:16.2,path:null,bark:0});SND2.howl();SFX.sting();MUSX.hit(1);msg('PUSHA JAGT DICH',2.5);sub('Du hast Pusha warten lassen. Lauf zu Kasse 2!',4);}
 function updatePusha(dt){if(PU.st){const g=PU.g,home=PU.st==='back',tx=home?-23.5:P.x,tz=home?16.2:P.z;
     if(!home){PU.hunt-=dt;if(PU.hunt<=0||safeOn()){PU.st='back';SND2.howl();sub('Pusha trottet zurück zur Information.',2.5);}}
@@ -972,7 +1004,7 @@ function updatePusha(dt){if(PU.st){const g=PU.g,home=PU.st==='back',tx=home?-23.
     if(home&&Math.hypot(PU.x-tx,PU.z-tz)<.9){PU.st=null;g.position.set(-23.5,0,18.3);g.rotation.set(0,Math.PI,0);}return;}
   const dx=P.x-(-23.5),dz=P.z-17.6;let a=Math.atan2(dx,dz)-Math.PI;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;
   PU.head.rotation.y+=(clamp(a,-1.1,1.1)-PU.head.rotation.y)*Math.min(1,dt*2);PU.head.rotation.z=EV.pusha.on?Math.sin(S.t*.7)*.5:.25+Math.sin(S.t*.3)*.08;PU.tail.rotation.y=Math.sin(S.t*1.3)*.3;}
-function startQuiz(){const qs=[...PUSHA_Q].sort(()=>Math.random()-.5).slice(0,3).map(([q,r,w])=>{const opts=[r,...w].sort(()=>Math.random()-.5);return{q,opts,ok:opts.indexOf(r)};});
+function startQuiz(){S.qUsed=S.qUsed||[];let pool=PUSHA_Q.filter(q=>!S.qUsed.includes(q[0]));if(pool.length<3){S.qUsed=[];pool=[...PUSHA_Q];}const picked=pool.sort(()=>Math.random()-.5).slice(0,3);picked.forEach(q=>S.qUsed.push(q[0]));const qs=picked.map(([q,r,w])=>{const opts=[r,...w].sort(()=>Math.random()-.5);return{q,opts,ok:opts.indexOf(r)};});
   S.quiz={qs,i:0,wrong:0};$('quiz').classList.remove('hide');showQuiz();say('Beantworte meine Fragen, Richard.',{who:'Pusha',pitch:.3,rate:.7});}
 function showQuiz(){const z=S.quiz,c=z.qs[z.i];$('qzHead').textContent=`PUSHA FRAGT · ${z.i+1}/3`;$('qzQ').textContent=c.q;$('qzA').innerHTML=c.opts.map((o,i)=>`<button data-i="${i}">[${i+1}] ${o.replace(/</g,'')}</button>`).join('');$('qzA').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();quizAnswer(+b.dataset.i);});}
 function quizAnswer(i){const z=S.quiz;if(!z)return;if(i===z.qs[z.i].ok){SFX.ok();}else{z.wrong++;SFX.buzz();S.dmg=.6;flashFace();}z.i++;if(z.i<3){showQuiz();return;}
@@ -1103,6 +1135,8 @@ function deliver(o){S.carry=null;carryMesh.visible=false;o.done=true;ORD=ORD.fil
 let NAVT=null;
 function navTarget(){NAVT=null;const c=S.carry;
   if(PU.st==='hunt'&&!safeOn()){NAVT={x:SAFE.x,z:SAFE.z,t:'FLIEH ZU KASSE 2',u:1};return;}
+  {const NM={freezer:'KÜHLRAUM-TÜR SCHLIESSEN',phone:'TELEFON ABHEBEN',child:'KIND FINDEN',mark:'AUFS ROTE KREUZ STELLEN',pusha:'PUSHA ANTWORTEN',masik:'MASIK ANLEUCHTEN'};let best=null;for(const k of TIMED){const E=EV[k];if(!E||!E.on)continue;if(k==='child'&&E.talk)continue;if(k==='pusha'&&S.quiz)continue;const p=evPos(k);if(!p)continue;if(!best||E.t<best.E.t)best={k,E,p};}
+   if(best){NAVT={x:best.p[0],z:best.p[1],t:'⚠ '+NM[best.k]+' · '+Math.max(0,Math.ceil(best.E.t))+' s',u:1};return;}}
   if(c&&c.ord&&!c.ord.done){const s=c.ord.s;NAVT={x:s.x,z:clamp(P.z,s.z0,s.z1),t:'BRING ES HIN: '+ordLabel(c.ord).toUpperCase()};}
   else if(!c&&EV.pusha.on&&!S.quiz){NAVT={x:-23.5,z:14.3,t:'INFORMATION · PUSHA',u:1};}
   else if(!c&&CU&&CU.state==='wait'&&!S.checkout){NAVT={x:REG.x,z:REG.z,t:'KASSE 2 · KUNDE WARTET'};}
@@ -1123,11 +1157,11 @@ function startEv2(e){if(e==='nina'){const cnt=ninaCount(),A=[-24,-16,-8,0,8,16,2
     if(i===0&&!core&&Math.abs(P.z-z0)<6)z0=clamp(P.z-dir*24,BZ0+2,BZ1-2);
     Object.assign(n,{on:true,st:rnd(0,.6),ht:rnd(0,4),zEnd,x:ax,z:z0,dir,path:null});n.g.visible=true;if(!gangs.includes(gang))gangs.push(gang);}
   EV.nina.on=true;SFX.chime();msg(cnt+' NINAS KEHREN',2.2);setTimeout(()=>{if(S.state==='play'&&EV.nina.on)say(`Nina kehrt jetzt Gang ${gangs[0]}. Bitte nicht im Weg stehen.`,{who:'Durchsage'});},2000);}
-  else if(e==='pusha'){Object.assign(EV.pusha,{on:true,t:60,max:60});SND2.howl();setTimeout(()=>{if(S.state==='play'&&EV.pusha.on)say('Pusha wartet an der Information. Er hat Fragen. Er hat immer Fragen.',{who:'Durchsage'});},2500);}
+  else if(e==='pusha'){Object.assign(EV.pusha,{on:true,t:60,max:60,fair:0});SND2.howl();setTimeout(()=>{if(S.state==='play'&&EV.pusha.on)say('Pusha wartet an der Information. Er hat Fragen. Er hat immer Fragen.',{who:'Durchsage'});},2500);}
   else if(e==='masik')spawnMasik();}
 function updateMonsters2(dt,k){T2.tense=0;T2.chase=0;updateCarolina(dt,k);updateNina(dt,k);updatePusha(dt);updateMasik(dt);updateBernhard(dt,k);updateCaptain(dt,k);updateSafe(dt);
   if(EV.pusha.on&&!S.quiz){EV.pusha.t-=dt;if(EV.pusha.t<=0){EV.pusha.on=false;S.sanity-=10;startPushaHunt();}}
-  if(MG.cape)MG.cape.rotation.x=MG.state==='chase'?-1.1:.12+Math.sin(S.t*1.5)*.05;}
+  if(MG.cape)MG.cape.rotation.x=MG.state==='chase'?-1.1:.12+Math.sin(S.t*1.5)*.05;if(CP.cape)CP.cape.rotation.x=.15+Math.sin(S.t*1.3)*.08;}
 function resetMonsters2(){CAS.forEach(c=>{c.active=false;c.g.visible=false;c.state='sleep';c.path=null;c.head.scale.setScalar(1);});NIS.forEach(n=>{n.on=false;n.g.visible=false;});PU.st=null;PU.g.position.set(-23.5,0,18.3);PU.g.rotation.set(0,Math.PI,0);if(MG.cool)MG.cool=0;WAL.forEach(w=>scene.remove(w.g));WAL.length=0;MAS.forEach(m=>{m.on=false;m.g.visible=false;});MAG.g.visible=false;S.masik=0;BES.forEach(B=>{B.active=false;B.g.visible=false;B.state='roam';B.path=null;B.lx=undefined;B.wt=null;B.talkT=10;B.tired=0;});S.walT=undefined;S.quiz=null;$('quiz').classList.add('hide');P.noise=0;NOISE=null;}
 function tasks2(T,bar){const BA=BES.filter(B=>B.active);if(BA.some(B=>B.state==='suck'))T.push('<div class="task u">BERNHARD SAUGT – brich die Sicht! LAUF!</div>');else if(BA.some(B=>Math.hypot(B.x-P.x,B.z-P.z)<20))T.push('<div class="task">Bernhard der Verschlucker ist in der Nähe</div>');
   {const inS=Math.hypot(P.x-SAFE.x,P.z-SAFE.z)<SAFE.r;if(inS)T.push(S.safe>0?`<div class="task" style="border-color:#4f8;color:#9fffc0">SICHER an Kasse 2 – noch ${Math.ceil(S.safe)}s</div>`:'<div class="task u">Die Kasse schützt dich nicht mehr</div>');}
@@ -1163,10 +1197,12 @@ function updateManager(dt,k){const m=MG;
   if(sees){if(m.state==='wander'||m.state==='search'){if(d>7&&m.state==='wander'){m.state='stare';m.stareT=MD.hint?1.7:1.1;m.tilt=0;}else m.state='chase';
       if(S.t-m.lastSting>9){SFX.sting();MUSX.hit(.8);m.lastSting=S.t;}}
     m.lx=P.x;m.lz=P.z;m.lost=0;}
+  if((m.state==='chase'||m.state==='stare')&&S.flash&&S.battery>0){const vx=m.x-P.x,vy=1.75-1.6,vz=m.z-P.z,vl=Math.hypot(vx,vy,vz)||1;const fx=-Math.sin(P.yaw)*Math.cos(P.pitch),fy=Math.sin(P.pitch),fz=-Math.cos(P.yaw)*Math.cos(P.pitch);const ang=Math.acos(clamp((vx*fx+vy*fy+vz*fz)/vl,-1,1));if(ang<.32&&vl<11){m.blind=(m.blind||0)+dt;if(m.blind>.7){m.state='stun';m.stunT=3.4;m.blind=0;S.battery=Math.max(0,S.battery-.05);SFX.laugh(m);tone(900,.5,{type:'sawtooth',vol:.12,slide:.3,pos:m});sub('Ruslan ist geblendet – LAUF!',2.5);}}else m.blind=Math.max(0,(m.blind||0)-dt*.5);}
   const spdK=1+(k-1)*.12;let tx=m.x,tz=m.z,spd=0;
-  if(m.state==='stare'){m.stareT-=dt;if(m.stareT<=0){m.state='chase';SFX.mini();SFX.laugh(m);}}
+  if(m.state==='stun'){m.stunT-=dt;m.cool=1;m.head.rotation.set(.6+Math.sin(S.t*20)*.1,0,Math.sin(S.t*9)*.4);if(m.stunT<=0){m.state='search';m.lx=P.x+rnd(-8,8);m.lz=P.z+rnd(-8,8);m.cool=3;}}
+  else if(m.state==='stare'){m.stareT-=dt;if(m.stareT<=0){m.state='chase';SFX.mini();SFX.laugh(m);}}
   else if(m.state==='chase'){m.chT+=dt;if(!sees){m.lost+=dt;if(m.lost>2)m.state='search';}tx=m.lx;tz=m.lz;spd=MD.chase*(1+(k-1)*.05)*(S.power?1:1.05)*(d>12?.9:1);
-    if(!S.ruslanTip){S.ruslanTip=1;sub('TIPP: Lauf um eine Ecke! Sieht Ruslan dich 2 Sekunden nicht, verliert er dich.',5);}
+    if(!S.ruslanTip){S.ruslanTip=1;sub('TIPP: Leuchte Ruslan mit der Taschenlampe ins Gesicht – oder lauf um eine Ecke!',5);}
     if(m.chT>(MD.endless?11+Math.min(8,S.t/60):({leicht:8,normal:11,schwer:14,albtraum:17}[S.mode]||11))){m.state='wander';m.wt=spotNear(m.x,m.z,15,30)||pick(nodes);m.cool=6;m.chT=0;SFX.laugh(m);sub('Ruslan verliert das Interesse. Für den Moment.',2.5);}}
   else if(m.state==='search'){tx=m.lx;tz=m.lz;spd=MD.walk*1.4*spdK;if(Math.hypot(tx-m.x,tz-m.z)<1.2){m.state='wander';m.wt=null;}}
   else{if(!m.wt||Math.hypot(m.wt.x-m.x,m.wt.z-m.z)<1.3){m.wt=(Math.random()<.6?spotNear(P.x,P.z,3,16):spotNear(m.x,m.z,4,24))||pick(nodes);}tx=m.wt.x;tz=m.wt.z;spd=MD.walk*spdK*(S.power?1:1.3);}
@@ -1179,7 +1215,7 @@ function updateManager(dt,k){const m=MG;
   else if(m.state==='stare'){animC(m,'stand',dt,{fps:8,jit:.03,lean:.15});m.tilt=Math.min(1.5,m.tilt+dt*1.6);m.head.rotation.set(-.15,0,m.tilt);m.jaw.rotation.x=Math.min(1.05,m.tilt*.75);}
   else{animC(m,'walk',dt,{speed:spd*1.6,fps:9,hunch:.45,jit:.05});m.jerk-=dt;if(m.jerk<=0){m.head.rotation.set(rnd(-.3,.3),rnd(-.5,.5),Math.random()<.25?pick([-1.5,1.5,2.6]):rnd(-.3,.3));m.jerk=rnd(.15,1.3);}m.jaw.rotation.x=d<10?Math.max(0,Math.sin(S.t*22))*.18:.05;}
   if(m.state==='wander'&&d>30&&!sees){m.far+=dt;if(m.far>18){m.far=0;const n=spotNear(P.x,P.z,13,22,true);if(n){m.x=n.x;m.z=n.z;m.path=null;}}}else m.far=0;
-  if(d<1.05&&S.inv<=0)die('mgr');
+  if(d<1.05&&S.inv<=0&&m.state!=='stun')die('mgr');
   m.stepT-=dt;if(m.stepT<=0&&d<26&&spd>0){SFX.mstep(m);if(ch)SFX.clack(m);m.stepT=ch?.17:.72;}
   if(d<9&&sees)S.sanity-=dt*(m.state==='stare'?4:2.2);
   S.heartT-=dt;if(d<18&&S.heartT<=0){const v=1-d/18;SFX.heart(.4+v);S.heartT=1.3-v*.95;}
@@ -1474,12 +1510,18 @@ if(Date.now()<new Date(2026,11,2,16,30).getTime()||DEBUG){const gb=$('galBtn');g
 window.richWarn=()=>{if(window.__rw)return;window.__rw=1;$('warn').classList.remove('hide');};$('warnOk').onclick=e=>{e.stopPropagation();$('warn').classList.add('hide');};
 function clearKill(){KL.intensity=0;if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(e){}}KA=null;kClear();for(const q of KP)scene.remove(q.m);KP.length=0;}
 // ---------- DER SCHILDKAPITÄN (eigene Horror-Figur) ----------
+function starGeo(r){const st=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,rr=i%2?r*.4:r;if(i)st.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else st.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}return new THREE.ShapeGeometry(st);}
+function mkStarShield(r){const g=new THREE.Group();const blood=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const q=cv.getContext('2d');q.fillStyle='#4a6890';q.fillRect(0,0,64,64);for(let i=0;i<40;i++){q.fillStyle=`rgba(${rnd(60,120)|0},0,0,${rnd(.4,.9)})`;q.beginPath();q.ellipse(rnd(0,64),rnd(20,64),rnd(1,6),rnd(2,9),0,0,7);q.fill();}q.fillStyle='rgba(90,0,0,.85)';for(let i=0;i<6;i++)q.fillRect(rnd(5,59),rnd(0,40),rnd(1,3),rnd(10,30));q.strokeStyle='rgba(20,20,30,.8)';q.beginPath();q.moveTo(10,8);q.lineTo(30,30);q.lineTo(22,55);q.stroke();const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;})();
+  const pm=lam({map:blood});const plate=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r*.14,6),[lam({color:0x3a4a6a}),pm,pm]);plate.rotation.x=Math.PI/2;g.add(plate);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,r*.08,6,6),lam({color:0x9a7a2a}));rim.rotation.z=Math.PI/6;g.add(rim);
+  const st=new THREE.Mesh(starGeo(r*.55),lam({color:0xd8d4c8,side:THREE.DoubleSide}));st.position.z=r*.08;g.add(st);const st2=st.clone();st2.position.z=-r*.08;g.add(st2);for(let i=0;i<6;i++){const d=new THREE.Mesh(geoBox,lam({color:0x5a0000}));d.scale.set(.02,rnd(.05,.18),.01);d.position.set(rnd(-.2,.2),rnd(-.25,.1),r*.09);g.add(d);}return g;}
 const CP=(()=>{const c=creature({legLen:1.15,torso:1.0,neck:.16,arm:1.15,finger:.2,w:.74,hs:1.05,skin:0x8a9098,cloth:0x18284a,pants:0x141c30,face:'blank',jawTex:'jaw'});
   const helm=new THREE.Mesh(geoBox,lam({color:0x2a3a5a}));helm.scale.set(.42,.42,.42);helm.position.y=.3;c.head.add(helm);const vis=new THREE.Mesh(geoBox,basic({color:0x050505}));vis.scale.set(.36,.14,.05);vis.position.set(0,.32,.2);c.head.add(vis);
   for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.03,6,4),basic({color:0xff2020}));e.position.set(s*.08,.33,.23);c.head.add(e);}
-  const star=new THREE.Mesh(new THREE.CircleGeometry(.14,5),basic({color:0xd8d8d8}));star.position.set(0,.7,.16);c.p.spine.add(star);
+  const star=new THREE.Mesh(starGeo(.16),basic({color:0xd8d8d8,side:THREE.DoubleSide}));star.position.set(0,.7,.165);c.p.spine.add(star);
   const stex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');for(let r=30;r>2;r-=6){g.fillStyle=(r/6|0)%2?'#6a6e74':'#3a2a24';g.beginPath();g.arc(32,32,r,0,Math.PI*2);g.fill();}g.strokeStyle='#8a1a10';g.lineWidth=3;g.beginPath();for(let a=0;a<12;a+=.2){const r=a*2.4;g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r);}g.stroke();for(let i=0;i<30;i++){g.fillStyle='rgba(90,20,10,.5)';g.fillRect(Math.random()*64,Math.random()*64,2,2);}const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;})();
-  const sm=lam({map:stex});const sh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),[lam({color:0x4a4e54}),sm,sm]);sh.rotation.x=Math.PI/2;sh.position.set(0,-.45,.15);c.p.elbowL.add(sh);
+  void stex;const sh=mkStarShield(.44);sh.position.set(0,-.45,.17);c.p.elbowL.add(sh);
+  {const cape=new THREE.Group();cape.position.set(0,.95,-.17);c.p.spine.add(cape);c.cape=cape;const cb=lam({color:0x1a2a5a}),cr=lam({color:0x6a0a0a});for(let i=0;i<8;i++){const len=rnd(1.2,1.9);bx(cape,.1,len,.025,i%3===1?cr:cb,-.35+i*.1,-len/2,0);if(Math.random()<.6)bx(cape,.1,rnd(.1,.3),.03,lam({color:0x3a0000}),-.35+i*.1,-len+rnd(.1,.4),.01);}}
+  for(let i=0;i<9;i++){const b2=bx(c.p.spine,rnd(.05,.12),rnd(.05,.2),.02,lam({color:0x4a0000}),rnd(-.28,.28),rnd(.2,.9),.16);void b2;}
   const fly=sh.clone();fly.visible=false;scene.add(fly);
   c.g.visible=false;return Object.assign(c,{shield:sh,fly,arm:c.p.armR,armR:c.p.armR,x:0,z:0,active:false,cd:6,st:'hunt',t:0});})();
 function updateCaptain(dt,k){const c=CP;if(!c.active){if(S.t>(MD.n==='ALBTRAUM'?60:150)&&Math.random()<dt*.02){const n=spotNear(P.x,P.z,22,34,true);if(n){c.active=true;c.x=n.x;c.z=n.z;c.g.visible=true;c.cd=5;sub('Schwere Stiefel. Ein Schild schleift über den Boden.',3);SND2.thud(c);}}return;}
@@ -1491,11 +1533,34 @@ function updateCaptain(dt,k){const c=CP;if(!c.active){if(S.t>(MD.n==='ALBTRAUM'?
   c.g.position.set(c.x,0,c.z);c.g.rotation.y=Math.atan2(dx,dz);animC(c,'walk',dt,{fps:8,jit:.04,lean:.1});T2.tense=Math.max(T2.tense,d<14?(1-d/14)*.7:0);
   if(Math.random()<dt*.3)SND2.thud(c);}
 
+// ---------- Monster-Stimmen ----------
+const VOX={
+  breath:(p,pi)=>{pi=pi||1;noise(1.1,{vol:.55,f:380*pi,type:'bandpass',q:1.2,pos:p,attack:.55});noise(1.3,{vol:.45,f:230*pi,type:'bandpass',q:1.4,pos:p,attack:.15,delay:1.15});tone(55*pi,1.1,{type:'sawtooth',vol:.06,pos:p,attack:.5,delay:1.1});},
+  moan:(p,pi)=>{pi=pi||1;const f=rnd(85,130)*pi;tone(f,1.8,{type:'sawtooth',vol:.12,pos:p,slide:rnd(.6,.85),attack:.3});tone(f*1.51,1.6,{type:'triangle',vol:.06,pos:p,slide:.7,attack:.4});noise(1.6,{vol:.12,f:700,type:'bandpass',q:3,pos:p,attack:.3});},
+  wet:p=>{for(let i=0;i<3;i++)noise(.09,{vol:.35,f:rnd(300,1200),pos:p,delay:i*rnd(.08,.18)});},
+  click:p=>{for(let i=0;i<5;i++)noise(.03,{vol:.3,f:3500,type:'highpass',pos:p,delay:i*.06});},
+  giggle:p=>{for(let i=0;i<4;i++)tone(rnd(700,900),.12,{type:'square',vol:.05,pos:p,delay:i*.14,slide:.8});},
+  shriek:p=>{tone(rnd(1100,1500),.9,{type:'sawtooth',vol:.08,pos:p,slide:.45,attack:.05});}
+};
+const VOXN=['Richard …','Richaaard.','Ich rieche dich.','Komm her.','Du bist nicht allein hier drin.','Dreh dich nicht um.'];
+function voices(dt){const L=[];const add=(o,kind)=>{if(o&&o.x!==undefined)L.push([o,kind]);};
+  if(MG.active)add(MG,'ruslan');CAS.forEach(c=>c.active&&add(c,'carolina'));NIS.forEach(n=>n.on&&add(n,'nina'));BES.forEach(b=>b.active&&add(b,'bernhard'));WAL.forEach(w=>add(w,'walross'));MQS.forEach(q=>q.active&&add(q,'doll'));if(CP.active)add(CP,'captain');if(PU.st)add(PU,'pusha');MAS.forEach(m=>m.on&&add(m,'masik'));
+  for(const [o,k] of L){o.vt=(o.vt===undefined?rnd(1,5):o.vt)-dt;if(o.vt>0)continue;const d=Math.hypot(o.x-P.x,o.z-P.z);if(d>32){o.vt=rnd(2,4);continue;}
+    const near=d<12;
+    if(k==='ruslan'){(Math.random()<.5?VOX.breath(o,.8):VOX.click(o));if(near&&Math.random()<.25)say(pick(VOXN),{who:'Ruslan',pitch:.05,rate:.55});o.vt=near?rnd(2.4,3.6):rnd(4,7);}
+    else if(k==='carolina'){VOX.breath(o,.6);if(Math.random()<.3)VOX.moan(o,.6);o.vt=rnd(3,5);}
+    else if(k==='nina'){Math.random()<.5?VOX.moan(o,1.6):VOX.giggle(o);o.vt=rnd(3,6);}
+    else if(k==='bernhard'){VOX.wet(o);if(Math.random()<.5)VOX.moan(o,.5);o.vt=rnd(2.5,4.5);}
+    else if(k==='walross'){VOX.breath(o,.7);VOX.wet(o);o.vt=rnd(2,3.5);}
+    else if(k==='doll'){Math.random()<.6?VOX.giggle(o):VOX.shriek(o);o.vt=rnd(5,9);}
+    else if(k==='captain'){VOX.breath(o,.9);o.vt=rnd(3,5);}
+    else if(k==='pusha'){VOX.breath(o,.45);o.vt=rnd(1.8,2.8);}
+    else if(k==='masik'){Math.random()<.5?SND2.meow(o):VOX.shriek(o);o.vt=rnd(4,7);}}}
 // ================= LOOP =================
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   if(S.state==='play'){S.t+=dt;const k=diffK();
-    if(MD.dur&&S.t>=MD.dur)win();else{updatePlayer(dt);updateManager(dt,k);updateMannequins(dt,k);updateCrawler(dt);updateMonsters2(dt,k);updateCustomer(dt,k);updateEvents(dt,k);updateSanity(dt,k);updateHallu(dt);updateInteract(dt);hud(dt);}
+    if(MD.dur&&S.t>=MD.dur)win();else{updatePlayer(dt);updateManager(dt,k);updateMannequins(dt,k);updateCrawler(dt);updateMonsters2(dt,k);try{voices(dt);}catch(e){}updateCustomer(dt,k);updateEvents(dt,k);updateSanity(dt,k);updateHallu(dt);updateInteract(dt);hud(dt);}
     updateCamera(dt);}
   else if(S.state==='menu'||S.state==='intro')menuCam(dt);
   else if(S.state==='dying'&&KA){runKill(dt);}
@@ -1554,7 +1619,7 @@ if(isTouch){const jz=$('joy'),kn=$('knob');let jid=null,lid=null,lx=0,ly=0;
 
 window.RICH={THREE,scene,camera,spot,MG,MQS,canvas,lam,basic,geoBox,ROWX,ROWZ0,ROWZ1,S};
 buildMenu();
-if(DEBUG)window.RE={getKA:()=>KA,KILLS,BES,MAS,startGallery,CA,NI,CAS,NIS,startPushaHunt,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWalross,animC,poseDoll,MQS,CH,CR,getCU:()=>CU,MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes,BE,ORD:()=>ORD,PALS,takeCrate,deliver,CHUNKS,navDir,spotNear,safeOn,updateChunks,collide};
+if(DEBUG)window.RE={getKA:()=>KA,KILLS,BES,MAS,startGallery,CP,CA,NI,CAS,NIS,startPushaHunt,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWalross,animC,poseDoll,MQS,CH,CR,getCU:()=>CU,MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes,BE,ORD:()=>ORD,PALS,takeCrate,deliver,CHUNKS,navDir,spotNear,safeOn,updateChunks,collide};
 })();
 </script>
 <script src="advent-core.js?v=20261129b"></script>
