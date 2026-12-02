@@ -129,6 +129,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
     Er erinnert sich nicht an 1999.<br>
     <span style="color:#c66">Vermerk: Mitarbeiter darf die Filiale nicht verlassen.</span></div>
   </div>
+  <button class="mbtn hide" id="galBtn" style="margin:10px auto 0;display:block">💀 ALLE TODE ANSEHEN (nur heute bis 16:30)</button>
   <div class="keys" id="keys">WASD laufen · Maus umsehen · SHIFT rennen · E benutzen (gedrückt halten) · Q ablegen · F Taschenlampe · Kartons von der Palette holen und ins leere Regal räumen · An Kasse 2 bist du kurz sicher · Kopfhörer empfohlen.</div>
 </div>
 <div id="intro" class="screen hide"></div>
@@ -1469,6 +1470,7 @@ function endGallery(){S.gallery=false;GALQ=[];$('galCap').classList.add('hide');
 
 addEventListener('keydown',e=>{if(S.gallery&&(e.code==='Escape'||e.code==='Space'||e.code==='Enter')){GALQ=[];endGallery();}});
 addEventListener('pointerdown',e=>{if(S.gallery&&!e.target.closest('#menu')){if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(x){}KA=null;kClear();}galNext();}});
+if(Date.now()<new Date(2026,11,2,16,30).getTime()||DEBUG){const gb=$('galBtn');gb.classList.remove('hide');gb.onclick=e=>{e.stopPropagation();startGallery();};}
 window.richWarn=()=>{if(window.__rw)return;window.__rw=1;$('warn').classList.remove('hide');};$('warnOk').onclick=e=>{e.stopPropagation();$('warn').classList.add('hide');};
 function clearKill(){KL.intensity=0;if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(e){}}KA=null;kClear();for(const q of KP)scene.remove(q.m);KP.length=0;}
 // ---------- DER SCHILDKAPITÄN (eigene Horror-Figur) ----------
