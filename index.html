@@ -88,7 +88,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
 <div id="hud" class="hide">
   <div id="tl"><div id="clock">22:00</div><div id="modeL"></div><div id="score"></div></div>
   <div id="tasks"></div>
-  <div id="nav" class="hide"><span id="navA"></span><span id="navT"></span></div>
+  <div id="mpList" class="hide" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:16px;background:rgba(0,0,0,.55);padding:2px 12px;color:#e8d8a8;white-space:nowrap;max-width:90vw;overflow:hidden"></div><div id="nav" class="hide"><span id="navA"></span><span id="navT"></span></div>
   <div id="cross"></div>
   <div id="prompt"></div>
   <div id="hold" class="hide"><i></i></div>
@@ -121,6 +121,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
   <h1>RICHARDS<br>EINKAUFSZENTRUM</h1>
   <div class="tag">· GEÖFFNET SEIT 1998 · GESCHLOSSEN NIE ·</div>
   <div class="modes" id="modes"></div>
+  <div id="mpBox" style="margin:10px auto 0;max-width:720px;text-align:center;font-size:18px;color:#c9b98a"><div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px"><input id="mpName" maxlength="12" placeholder="Dein Name" style="font:inherit;background:#15120c;color:#e8d8a8;border:1px solid #5a4a2a;padding:6px 10px;width:140px"><button class="mbtn" id="mpHost">👥 Raum erstellen</button><input id="mpCode" maxlength="6" placeholder="CODE" style="font:inherit;background:#15120c;color:#e8d8a8;border:1px solid #5a4a2a;padding:6px 10px;width:100px;text-transform:uppercase;letter-spacing:3px"><button class="mbtn" id="mpJoin">Beitreten</button></div><div id="mpInfo" style="margin-top:6px;font-size:16px"></div></div>
   <div class="akte">
     <canvas id="portrait" width="48" height="60"></canvas>
     <div><h3>MITARBEITERAKTE #0001 – RICHARD</h3>
@@ -140,6 +141,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
 <div id="dead" class="screen hide"><h2 id="dT"></h2><p id="dS"></p><div class="st" id="dStat"></div><div class="row"><button class="mbtn" id="dAgain">NOCHMAL</button><button class="mbtn" id="dMenu">MENÜ</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -738,6 +740,9 @@ if(isTouch)$('keys').textContent='Linker Kreis: laufen · Rechts wischen: umsehe
 // ================= STATE =================
 const P={x:1.15,z:13,yaw:0,pitch:0,bob:0,lastBob:0};
 const S={state:'menu'};
+const MP={on:false,host:false,code:'',id:Math.random().toString(36).slice(2,8),name:'',peers:new Map(),cli:null,TOP:'',sendT:0,proxy:null,snap:null,qDone:0};
+try{MP.name=localStorage.getItem('richard-mpname')||'';}catch(e){}
+
 let MD=MODES.normal,floorItems=[],puddles=[],CU=null,keys={},eEdge=false,joy={x:0,y:0},touchSprint=false;
 const EV={};
 const carryMesh=new THREE.Mesh(geoBox,lam({map:T.label}));carryMesh.scale.set(.22,.18,.18);carryMesh.position.set(.32,-.28,-.55);carryMesh.rotation.set(.3,.5,0);camera.add(carryMesh);carryMesh.visible=false;
@@ -811,7 +816,7 @@ function evPos(k){if(k==='freezer')return[freezer.x,freezer.z];if(k==='phone')re
 function fairAll(){for(const k of TIMED){const E=EV[k];if(!E)continue;if(!E.on){E.fair=0;continue;}if(E.fair)continue;E.fair=1;const p=evPos(k);if(!p)continue;const need=Math.hypot(p[0]-P.x,p[1]-P.z)*1.4/3.3+12;if(E.t<need){E.t=need;if(E.max!==undefined)E.max=need;}}}
 function triggerEvent0(){const k=diffK();const opts=[];
   if(S.power&&S.t>40)opts.push('power');if(!EV.freezer.on)opts.push('freezer','freezer');if(!EV.phone.on)opts.push('phone','phone');if(!EV.child.on)opts.push('child');if(!EV.mark.on)opts.push('mark');opts.push('puddle','announce');if(!EV.nina.on)opts.push('nina');if(!EV.pusha.on&&!PU.st)opts.push('pusha','pusha');if(!EV.masik.on&&MG.active)opts.push('masik','masik');if(S.sanity<70)opts.push('hallu');
-  const busy=TIMED.filter(q=>EV[q]&&EV[q].on).length>=evCap();const e=pick(busy?opts.filter(o=>!TIMED.includes(o)):opts)||'announce';
+  const busy=TIMED.filter(q=>EV[q]&&EV[q].on).length>=evCap();if(MP.on&&!MP.host){for(const q of ['nina','pusha','masik']){let i;while((i=opts.indexOf(q))>=0)opts.splice(i,1);}}const e=pick(busy?opts.filter(o=>!TIMED.includes(o)):opts)||'announce';
   if(e==='power'){S.power=false;EV.power.on=true;SFX.pdown();MUSX.hit(.9);msg('STROMAUSFALL',2.5);setTimeout(()=>{if(S.state==='play')SFX.laugh({x:MG.x,z:MG.z});},1800);}
   else if(e==='freezer'){EV.freezer.on=true;EV.freezer.t=EV.freezer.max=55/Math.sqrt(k);EV.freezer.kn=0;freezer.target=1;SFX.creak({x:freezer.x,z:-24});sub('Irgendwo im Lager quietscht eine schwere Tür.');}
   else if(e==='phone'){EV.phone.on=true;EV.phone.t=EV.phone.max=22;EV.phone.rt=0;}
@@ -838,7 +843,7 @@ function updateEvents(dt,k){
 function keysMove(){return keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||Math.hypot(joy.x,joy.y)>.2;}
 
 // ================= DAMAGE / DEATH =================
-function hurt(){if(S.inv>0||S.state!=='play'||safeOn())return;if(S.masik>0){repelAll();S.inv=1;return;}S.health--;S.inv=2.5;S.dmg=1;S.shake=.7;S.sanity-=12;SFX.mini();flashFace(1);if(S.health<=0)die(hurt.src||'hp');hurt.src=null;}
+function hurt(){if(MP.proxy){mpSend('k',{to:MP.proxy,cause:hurt.src||'hp',hurt:1});hurt.src=null;return;}if(S.inv>0||S.state!=='play'||safeOn())return;if(S.masik>0){repelAll();S.inv=1;return;}S.health--;S.inv=2.5;S.dmg=1;S.shake=.7;S.sanity-=12;SFX.mini();flashFace(1);if(S.health<=0)die(hurt.src||'hp');hurt.src=null;}
 const jc=$('jump'),fc=$('flashC');
 function drawScare(c,type,w=160,h=120){c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,w,h);g.save();g.translate(w/2+rnd(-6,6),h/2+4);g.scale(2.1+rnd(0,.4),1.8+rnd(0,.3));g.rotate(rnd(-.12,.12));g.translate(-32,-32);drawFace(g,type);g.restore();
   g.globalCompositeOperation='multiply';g.fillStyle='#ff7060';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';for(let i=0;i<1400;i++){g.fillStyle=`rgba(${Math.random()*255|0},0,0,${Math.random()*.35})`;g.fillRect(Math.random()*w,Math.random()*h,1,1);}}
@@ -847,7 +852,7 @@ const scareOf=c=>c==='mgr'?'leiterScare':c==='carolina'?'carolinaScare':c==='ber
 FACE2.bernhardScare=g=>{g.fillStyle='#c4a898';g.fillRect(0,0,64,64);for(let r=34;r>3;r-=5){g.fillStyle=(r/5|0)%2?'#5a0808':'#2a0000';ell(g,32,38,r*.9,r*1.05);const n=Math.max(6,r|0);for(let k=0;k<n;k++){const a=k/n*Math.PI*2+r;g.fillStyle='#ece2c0';g.save();g.translate(32+Math.cos(a)*r*.9,38+Math.sin(a)*r*1.05);g.rotate(a+Math.PI/2);g.beginPath();g.moveTo(-1.4,0);g.lineTo(1.4,0);g.lineTo(0,4);g.fill();g.restore();}}
   g.fillStyle='#000';ell(g,32,40,4,5);g.fillStyle='#d8c0b0';ell(g,32,3,4,3);g.fillStyle='#000';g.fillRect(30,2,1,1);g.fillRect(33,2,1,1);g.fillStyle='#2a3a5a';g.fillRect(27,30,4,14);g.fillRect(33,32,4,12);g.fillStyle='#111';g.fillRect(26,44,6,3);g.fillRect(32,44,6,3);};
 let dieT=0;
-function die(cause){if(S.state!=='play')return;if(cause!=='san'&&safeOn())return;if(S.masik>0&&cause!=='san'){repelAll();S.inv=1.5;return;}if(EV.masik&&EV.masik.on&&['mgr','hp','nina','walross'].includes(cause))cause='masik';S.state='dying';S.cause=cause;dieT=1.7;leaveCheckout();try{speechSynthesis.cancel();}catch(e){}
+function die(cause){if(MP.proxy){mpSend('k',{to:MP.proxy,cause});return;}if(S.state!=='play')return;if(cause!=='san'&&safeOn())return;if(S.masik>0&&cause!=='san'){repelAll();S.inv=1.5;return;}if(EV.masik&&EV.masik.on&&['mgr','hp','nina','walross'].includes(cause))cause='masik';S.state='dying';S.cause=cause;dieT=1.7;leaveCheckout();try{speechSynthesis.cancel();}catch(e){}
   if(!startKill(cause)){drawScare(jc,scareOf(cause));jc.classList.remove('hide');}MUSX.cut();SFX.scream();setTimeout(()=>SFX.scream(),200);saveBest(false);}
 function saveBest(won){if(window.richOnEnd)try{window.richOnEnd(S.score,won);}catch(e){}const b=best[S.mode]||{t:0,s:0};if(S.t>b.t)b.t=S.t;if(S.score>b.s)b.s=S.score;if(won)b.w=true;best[S.mode]=b;try{localStorage.setItem('richard-best',JSON.stringify(best));}catch(e){}}
 function showDead(){jc.classList.add('hide');S.state='dead';hideHud();document.exitPointerLock&&document.exitPointerLock();
@@ -1009,7 +1014,7 @@ function startQuiz(){S.qUsed=S.qUsed||[];let pool=PUSHA_Q.filter(q=>!S.qUsed.inc
   S.quiz={qs,i:0,wrong:0};$('quiz').classList.remove('hide');showQuiz();say('Beantworte meine Fragen, Richard.',{who:'Pusha',pitch:.3,rate:.7});}
 function showQuiz(){const z=S.quiz,c=z.qs[z.i];$('qzHead').textContent=`PUSHA FRAGT · ${z.i+1}/3`;$('qzQ').textContent=c.q;$('qzA').innerHTML=c.opts.map((o,i)=>`<button data-i="${i}">[${i+1}] ${o.replace(/</g,'')}</button>`).join('');$('qzA').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();quizAnswer(+b.dataset.i);});}
 function quizAnswer(i){const z=S.quiz;if(!z)return;if(i===z.qs[z.i].ok){SFX.ok();}else{z.wrong++;SFX.buzz();S.dmg=.6;flashFace();}z.i++;if(z.i<3){showQuiz();return;}
-  S.quiz=null;$('quiz').classList.add('hide');EV.pusha.on=false;
+  S.quiz=null;$('quiz').classList.add('hide');EV.pusha.on=false;if(MP.on&&!MP.host){MP.qDone=performance.now();mpSend('pq',{});}
   if(!z.wrong){S.masik=60;S.sanity=Math.min(100,S.sanity+30);S.score+=40;S.done++;SFX.chime();msg('MASIKS SCHUTZ',2.2,'#80ffa8');say('Masik beschützt dich. Für eine Minute.',{who:'Pusha',pitch:.3,rate:.7});}
   else if(z.wrong>=3){die('pusha');}
   else{SND2.howl();S.sanity-=15;MUSX.hit();msg('FALSCH',1.5);say(pick(['Falsch. Ruslan weiß jetzt, wo du bist.','Pusha Blue hätte das gewusst.']),{who:'Pusha',pitch:.2,rate:.7});if(MG.active&&MG.state!=='chase'){MG.state='search';MG.lx=P.x;MG.lz=P.z;}lights.forEach(L=>L.ft=0);}}
@@ -1160,7 +1165,7 @@ function startEv2(e){if(e==='nina'){const cnt=ninaCount(),A=[-24,-16,-8,0,8,16,2
   EV.nina.on=true;SFX.chime();msg(cnt+' NINAS KEHREN',2.2);setTimeout(()=>{if(S.state==='play'&&EV.nina.on)say(`Nina kehrt jetzt Gang ${gangs[0]}. Bitte nicht im Weg stehen.`,{who:'Durchsage'});},2000);}
   else if(e==='pusha'){Object.assign(EV.pusha,{on:true,t:60,max:60,fair:0});SND2.howl();setTimeout(()=>{if(S.state==='play'&&EV.pusha.on)say('Pusha wartet an der Information. Er hat Fragen. Er hat immer Fragen.',{who:'Durchsage'});},2500);}
   else if(e==='masik')spawnMasik();}
-function updateMonsters2(dt,k){T2.tense=0;T2.chase=0;updateCarolina(dt,k);updateNina(dt,k);updatePusha(dt);updateMasik(dt);updateBernhard(dt,k);updateCaptain(dt,k);updateSafe(dt);
+function updateMonsters2(dt,k){T2.tense=0;T2.chase=0;const c0=CAS.find((q)=>q.active)||CA,b0=BES.find((q)=>q.active)||BE,n0=NIS.find((q)=>q.on)||NI,m0=MAS.find((q)=>q.on)||MA;mpWrap(()=>updateCarolina(dt,k),c0.x,c0.z);mpWrap(()=>updateNina(dt,k),n0.x,n0.z);mpWrap(()=>updatePusha(dt),PU.x||-23.5,PU.z||17);mpWrap(()=>updateMasik(dt),m0.x,m0.z);mpWrap(()=>updateBernhard(dt,k),b0.x,b0.z);mpWrap(()=>updateCaptain(dt,k),CP.x,CP.z);updateSafe(dt);
   if(EV.pusha.on&&!S.quiz){EV.pusha.t-=dt;if(EV.pusha.t<=0){EV.pusha.on=false;S.sanity-=10;startPushaHunt();}}
   if(MG.cape)MG.cape.rotation.x=MG.state==='chase'?-1.1:.12+Math.sin(S.t*1.5)*.05;if(CP.cape)CP.cape.rotation.x=.15+Math.sin(S.t*1.3)*.08;}
 function resetMonsters2(){CAS.forEach(c=>{c.active=false;c.g.visible=false;c.state='sleep';c.path=null;c.head.scale.setScalar(1);});NIS.forEach(n=>{n.on=false;n.g.visible=false;});PU.st=null;PU.g.position.set(-23.5,0,18.3);PU.g.rotation.set(0,Math.PI,0);if(MG.cool)MG.cool=0;WAL.forEach(w=>scene.remove(w.g));WAL.length=0;MAS.forEach(m=>{m.on=false;m.g.visible=false;});MAG.g.visible=false;S.masik=0;BES.forEach(B=>{B.active=false;B.g.visible=false;B.state='roam';B.path=null;B.lx=undefined;B.wt=null;B.talkT=10;B.tired=0;});S.walT=undefined;S.quiz=null;$('quiz').classList.add('hide');P.noise=0;NOISE=null;}
@@ -1508,6 +1513,7 @@ function endGallery(){S.gallery=false;GALQ=[];$('galCap').classList.add('hide');
 addEventListener('keydown',e=>{if(S.gallery&&(e.code==='Escape'||e.code==='Space'||e.code==='Enter')){GALQ=[];endGallery();}});
 addEventListener('pointerdown',e=>{if(S.gallery&&!e.target.closest('#menu')){if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(x){}KA=null;kClear();}galNext();}});
 if(Date.now()<new Date(2026,11,2,16,30).getTime()||DEBUG){const gb=$('galBtn');gb.classList.remove('hide');gb.onclick=e=>{e.stopPropagation();startGallery();};}
+{const nm=$('mpName');nm.value=MP.name;nm.oninput=()=>{MP.name=nm.value.trim();try{localStorage.setItem('richard-mpname',MP.name);}catch(e){}};$('mpHost').onclick=(e)=>{e.stopPropagation();if(MP.on)return;const c=Math.random().toString(36).slice(2,6).toUpperCase();mpConnect(c,true);};$('mpJoin').onclick=(e)=>{e.stopPropagation();if(MP.on)return;const c=($('mpCode').value||'').trim();if(c.length<3){msg('Code eingeben',2);return;}mpConnect(c,false);};['mpName','mpCode'].forEach((id)=>$(id).addEventListener('keydown',(e)=>e.stopPropagation()));mpLobby();}
 window.richWarn=()=>{if(window.__rw)return;window.__rw=1;$('warn').classList.remove('hide');};$('warnOk').onclick=e=>{e.stopPropagation();$('warn').classList.add('hide');};
 function clearKill(){KL.intensity=0;if(KA){const k=KILLS[KA.c];if(k.end)try{k.end(KA);}catch(e){}}KA=null;kClear();for(const q of KP)scene.remove(q.m);KP.length=0;}
 // ---------- DER SCHILDKAPITÄN (eigene Horror-Figur) ----------
@@ -1557,15 +1563,62 @@ function voices(dt){const L=[];const add=(o,kind)=>{if(o&&o.x!==undefined)L.push
     else if(k==='captain'){VOX.breath(o,.9);o.vt=rnd(3,5);}
     else if(k==='pusha'){VOX.breath(o,.45);o.vt=rnd(1.8,2.8);}
     else if(k==='masik'){Math.random()<.5?SND2.meow(o):VOX.shriek(o);o.vt=rnd(4,7);}}}
+// ================= MEHRSPIELER (bis 4 Spieler, über Raum-Code) =================
+function mpSend(k,o){if(!MP.cli)return;try{MP.cli.publish(MP.TOP+k,JSON.stringify(Object.assign({from:MP.id},o)));}catch(e){}}
+function mpConnect(code,host){if(!window.mqtt){msg('Mehrspieler braucht Internet',2.5);return;}MP.code=code.toUpperCase();MP.host=host;MP.on=true;MP.TOP='richard-mp-9k3-'+MP.code+'/';
+  try{MP.cli=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'rich_'+MP.id,keepalive:30,reconnectPeriod:3000,connectTimeout:9000,clean:true});}catch(e){msg('Verbindung fehlgeschlagen',2.5);return;}
+  MP.cli.on('connect',()=>{MP.cli.subscribe(MP.TOP+'#');mpSend('hi',{n:MP.name||'Richard',h:host});mpLobby();});
+  MP.cli.on('message',(t,b)=>{let m;try{m=JSON.parse(b.toString());}catch(e){return;}if(m.from===MP.id)return;mpOn(t.slice(MP.TOP.length),m);});mpLobby();}
+function mpOn(k,m){
+  if(k==='hi'){const p=MP.peers.get(m.from)||{};Object.assign(p,{id:m.from,n:m.n,seen:performance.now()});MP.peers.set(m.from,p);if(!m.re)mpSend('hi',{n:MP.name||'Richard',h:MP.host,re:1});mpLobby();return;}
+  if(k==='start'&&!MP.host){MP.allow=1;startMode(m.mode);MP.allow=0;return;}
+  if(k.startsWith('p/')){let p=MP.peers.get(m.from);if(!p){p={id:m.from,n:m.n};MP.peers.set(m.from,p);}Object.assign(p,{n:m.n,x:m.x,z:m.z,yaw:m.y,pitch:m.pi,dead:m.d,sc:m.sc,seen:performance.now()});return;}
+  if(k==='m'&&!MP.host){MP.snap=m;if(S.state==='play'||S.state==='dying'||S.state==='dead')S.t=m.t;return;}
+  if(k==='k'&&m.to===MP.id){if(m.hurt){hurt.src=m.cause;hurt();}else die(m.cause);return;}
+  if(k==='pq'&&MP.host){EV.pusha.on=false;return;}}
+function mpLobby(){const el=$('mpInfo');if(!el)return;if(!MP.on){el.innerHTML='Mit bis zu 3 Freunden spielen: Raum erstellen und den Code schicken.';return;}
+  const names=[(MP.name||'Du')+(MP.host?' 👑':''),...[...MP.peers.values()].map((p)=>p.n||'?')];el.innerHTML='Raum-Code: <b style="font-size:1.5em;letter-spacing:4px;color:#ffd84a">'+MP.code+'</b> · '+names.length+'/4 Spieler: '+names.join(', ')+'<br>'+(MP.host?'Du bist Host – wähle unten einen Modus, dann starten alle.':'Warte, bis der Host einen Modus startet …');
+  document.querySelectorAll('#modes .mode').forEach((b)=>{b.disabled=!MP.host;b.style.opacity=MP.host?1:.45;});}
+// nächster lebender Spieler zu einem Monster (Host)
+function mpNearest(x,z){let best=null,bd=1e9;if(S.state==='play'){bd=Math.hypot(P.x-x,P.z-z);}for(const p of MP.peers.values()){if(p.dead||p.x===undefined||performance.now()-(p.seen||0)>6000)continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=p;}}return best;}
+function mpWrap(fn,x,z){if(!MP.on||!MP.host){fn();return;}const t=mpNearest(x,z);if(!t){fn();return;}const sx=P.x,sz=P.z,sy=P.yaw,sp=P.pitch,sn=P.noise;P.x=t.x;P.z=t.z;P.yaw=t.yaw||0;P.pitch=t.pitch||0;P.noise=0;MP.proxy=t.id;try{fn();}catch(e){}finally{MP.proxy=null;P.x=sx;P.z=sz;P.yaw=sy;P.pitch=sp;P.noise=sn;}}
+function mpMonsters(dt,k){
+  if(!MP.on){updateManager(dt,k);updateMannequins(dt,k);updateCrawler(dt);updateMonsters2(dt,k);return;}
+  if(MP.host){mpWrap(()=>updateManager(dt,k),MG.x,MG.z);updateMannequins(dt,k);updateCrawler(dt);updateMonsters2(dt,k);return;}
+  updateMannequins(dt,k);updateCrawler(dt);mpClientApply(dt);}
+// Host schickt die Monster
+function mpSnap(){const r=(v)=>Math.round((v||0)*100)/100;return{t:r(S.t),mg:[MG.active?1:0,r(MG.x),r(MG.z),r(MG.g.rotation.y),MG.state],ca:CAS.map((c)=>[c.active?1:0,r(c.x),r(c.z),r(c.g.rotation.y),c.state]),ni:NIS.map((n)=>[n.on?1:0,r(n.x),r(n.z),n.dir]),be:BES.map((b)=>[b.active?1:0,r(b.x),r(b.z),r(b.g.rotation.y),b.state]),wa:WAL.map((w)=>[r(w.x),r(w.z)]),ma:MAS.map((q)=>[q.on?1:0,r(q.x),r(q.z)]),pu:[PU.st||'',r(PU.x),r(PU.z),r(PU.g.rotation.y)],cp:[CP.active?1:0,r(CP.x),r(CP.z),r(CP.g.rotation.y)],ev:[EV.nina.on?1:0,EV.pusha.on?1:0,r(EV.pusha.t),EV.masik.on?1:0]};}
+// Client übernimmt die Monster weich
+function mpClientApply(dt){const m=MP.snap;if(!m)return;const L=(o,x,z,k2)=>{o.x+=(x-o.x)*Math.min(1,dt*(k2||9));o.z+=(z-o.z)*Math.min(1,dt*(k2||9));};
+  {const [a,x,z,y,st]=m.mg;MG.active=!!a;MG.g.visible=!!a;if(a){const mv=Math.hypot(x-MG.x,z-MG.z);L(MG,x,z);MG.state=st;MG.g.position.set(MG.x,0,MG.z);MG.g.rotation.y=y;if(st==='chase'){animC(MG,'crawl',dt,{speed:8,fps:18,jit:.09});MG.jaw.rotation.x=.75+Math.sin(S.t*14)*.3;}else animC(MG,'walk',dt,{speed:mv>.01?4:0,fps:9,hunch:.45,jit:.05});}}
+  m.ca.forEach(([a,x,z,y,st],i)=>{let c=CAS[i];if(!c){c=mkCaro();CAS.push(c);}c.active=!!a;c.g.visible=!!a;if(a){const mv=Math.hypot(x-c.x,z-c.z);L(c,x,z);c.state=st;c.g.position.set(c.x,0,c.z);c.g.rotation.y=y;animC(c,mv>.01?'walk':'stand',dt,{speed:3,fps:7,amp:.55,hunch:.35,armUp:-.55,jit:.04});}});
+  m.ni.forEach(([on,x,z,dir],i)=>{let n=NIS[i];if(!n){n=mkNina();NIS.push(n);}n.on=!!on;n.g.visible=!!on;if(on){L(n,x,z,12);n.dir=dir;n.g.position.set(n.x,0,n.z);n.g.rotation.y=dir>0?0:Math.PI;animC(n,'walk',dt,{speed:3,fps:7,hunch:.75,amp:.5,jit:.05});n.broom.rotation.set(-1.25,Math.sin(S.t*3.2)*.9,0);}});EV.nina.on=!!m.ev[0];
+  m.be.forEach(([a,x,z,y,st],i)=>{let b=BES[i];if(!b){b=mkBern();BES.push(b);}b.active=!!a;b.g.visible=!!a;if(a){L(b,x,z);b.state=st;b.g.position.set(b.x,0,b.z);b.g.rotation.y=y;const sw=Math.sin(S.t*3);b.legs[0].rotation.x=sw*.45;b.legs[1].rotation.x=-sw*.45;}});
+  while(WAL.length>m.wa.length){const w=WAL.pop();scene.remove(w.g);}m.wa.forEach(([x,z],i)=>{let w=WAL[i];if(!w)w=mkWalross(x,z);L(w,x,z);w.g.position.set(w.x,0,w.z);w.ph+=dt*5;w.body.scale.y=.58+Math.sin(w.ph)*.06;});
+  m.ma.forEach(([on,x,z],i)=>{let q=MAS[i];if(!q){q=mkMasik(false);q.g.scale.setScalar(1.6);MAS.push(q);}if(on&&!q.on){q.look=0;}q.on=!!on;q.g.visible=!!on;if(on){q.x=x;q.z=z;q.g.position.set(x,2.62,z);}});EV.masik.on=!!m.ev[3];
+  {const [st,x,z,y]=m.pu;PU.st=st||null;if(st){PU.x=x;PU.z=z;PU.g.position.set(x,0,z);PU.g.rotation.set(0,y,0);}}
+  {const [a,x,z,y]=m.cp;CP.active=!!a;CP.g.visible=!!a;if(a){L(CP,x,z);CP.g.position.set(CP.x,0,CP.z);CP.g.rotation.y=y;}}
+  if(m.ev[1]&&performance.now()-MP.qDone>8000){if(!EV.pusha.on){EV.pusha.on=true;EV.pusha.max=60;}EV.pusha.t=m.ev[2];}else if(!m.ev[1])EV.pusha.on=false;}
+// Avatare der anderen
+const MPAV=new Map();
+function mpAvatars(dt){for(const p of MP.peers.values()){let a=MPAV.get(p.id);if(p.x===undefined)continue;if(!a){const c=creature({legLen:.9,torso:.72,neck:.16,arm:.75,finger:.12,w:.52,skin:0xd8b090,cloth:[0x2a6a2a,0x7a2a2a,0x2a4a8a,0x7a6a2a][MPAV.size%4],pants:0x2a2a30,face:'blank',jawTex:'jaw'});const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:textTex(p.n||'Spieler',{fg:'#fff',bg:'#222',font:'bold 30px Arial',w:256,h:48}),depthTest:false}));tag.scale.set(1.2,.24,1);tag.position.y=2.35;c.g.add(tag);a={c,x:p.x,z:p.z};MPAV.set(p.id,a);c.g.visible=true;}
+    const mv=Math.hypot(p.x-a.x,p.z-a.z);a.x+=(p.x-a.x)*Math.min(1,dt*10);a.z+=(p.z-a.z)*Math.min(1,dt*10);a.c.g.position.set(a.x,0,a.z);a.c.g.rotation.y=(p.yaw||0)+Math.PI;a.c.g.visible=!p.dead&&performance.now()-(p.seen||0)<6000;animC(a.c,mv>.02?'walk':'stand',dt,{speed:5,fps:10,jit:.02});}
+  for(const [id,a] of MPAV)if(!MP.peers.has(id)){scene.remove(a.c.g);MPAV.delete(id);}}
+function mpTick(dt){if(!MP.on)return;if(S.state==='menu'){MP.lt=(MP.lt||0)-dt;if(MP.lt<=0){MP.lt=1;mpLobby();}}mpAvatars(dt);MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.1;mpSend('p/'+MP.id,{n:MP.name||'Richard',x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,y:Math.round(P.yaw*100)/100,pi:Math.round(P.pitch*100)/100,d:S.state==='play'?0:1,sc:S.score||0});if(MP.host&&S.state!=='menu')mpSend('m',mpSnap());}
+  for(const [id,p] of MP.peers)if(performance.now()-(p.seen||0)>15000){MP.peers.delete(id);mpLobby();}
+  const el=$('mpList');if(el){if(S.state==='menu'){el.classList.add('hide');}else{el.classList.remove('hide');el.innerHTML='👥 '+[(MP.name||'Du')+': '+(S.score||0)+(S.state==='dead'||S.state==='dying'?' 💀':''),...[...MP.peers.values()].map((p)=>(p.n||'?')+': '+(p.sc||0)+(p.dead?' 💀':''))].join(' · ');}}}
+function mpRevive(){clearKill();$('dead').classList.add('hide');Object.assign(S,{state:'play',health:3,sanity:Math.max(60,S.sanity||0),inv:4,carry:null});P.x=SAFE.x;P.z=SAFE.z+.6;showHud();if(!isTouch&&canvas.requestPointerLock)try{canvas.requestPointerLock();}catch(e){}msg('WIEDERBELEBT an Kasse 2',2,'#9fffc0');}
 // ================= LOOP =================
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
   if(S.state==='play'){S.t+=dt;const k=diffK();
-    if(MD.dur&&S.t>=MD.dur)win();else{updatePlayer(dt);updateManager(dt,k);updateMannequins(dt,k);updateCrawler(dt);updateMonsters2(dt,k);try{voices(dt);}catch(e){}updateCustomer(dt,k);updateEvents(dt,k);updateSanity(dt,k);updateHallu(dt);updateInteract(dt);hud(dt);}
+    if(MD.dur&&S.t>=MD.dur)win();else{updatePlayer(dt);mpMonsters(dt,k);try{voices(dt);}catch(e){}updateCustomer(dt,k);updateEvents(dt,k);updateSanity(dt,k);updateHallu(dt);updateInteract(dt);hud(dt);}
     updateCamera(dt);}
   else if(S.state==='menu'||S.state==='intro')menuCam(dt);
   else if(S.state==='dying'&&KA){runKill(dt);}
   else if(S.state==='dying'){dieT-=dt;jc.style.transform=`translate(${rnd(-14,14)}px,${rnd(-14,14)}px) scale(${1.05+rnd(0,.15)})`;if(Math.random()<.3)drawScare(jc,scareOf(S.cause));if(dieT<=0)showDead();}
+  if(MP.on&&MP.host&&(S.state==='dying'||S.state==='dead')){S.t+=dt;const k2=diffK();mpWrap(()=>updateManager(dt,k2),MG.x,MG.z);updateMonsters2(dt,k2);}
+  try{mpTick(dt);}catch(e){}
   updateChunks(dt,camera.position.x,camera.position.z);updatePool(dt,camera.position.x,camera.position.z);navHud();
   musicUpdate();updateLights(dt);updateXmas(dt);animWorld(dt);if(window.richSkinTick)try{window.richSkinTick(dt,now/1000);}catch(e){}
   const u=postMat.uniforms;u.time.value=now/1000;u.ins.value=S.state==='play'||S.state==='dying'?1-S.sanity/100:.25;u.dmg.value=S.dmg||0;u.warp.value=S.state==='play'&&S.sanity<25?.4:0;
@@ -1576,7 +1629,7 @@ requestAnimationFrame(loop);
 function showHud(){$('hud').classList.remove('hide');if(isTouch)$('touch').classList.remove('hide');}
 function hideHud(){$('hud').classList.add('hide');$('touch').classList.add('hide');$('ck').classList.add('hide');fc.classList.add('hide');}
 let introTO=[];
-function startMode(k){initAudio();pickVoice();$('menu').classList.add('hide');$('dead').classList.add('hide');$('dT').style.color='';newGame(k);
+function startMode(k){if(MP.on&&!MP.host&&!MP.allow){msg('Nur der Host startet die Runde',2);return;}if(MP.on&&MP.host)mpSend('start',{mode:k});if(MP.on)$('dAgain').textContent='WIEDERBELEBEN';initAudio();pickVoice();$('menu').classList.add('hide');$('dead').classList.add('hide');$('dT').style.color='';newGame(k);
   if(!isTouch&&canvas.requestPointerLock)try{canvas.requestPointerLock();}catch(e){}
   S.state='intro';const it=$('intro');it.classList.remove('hide');
   const lines=['22:00 Uhr. Nachtschicht.','Die Türen schließen sich hinter dir, Richard.','Räum die Regale ein. Der Laden ist größer, als er sein dürfte.','An Kasse 2 bist du sicher. Eine Weile.','Und wenn Ruslan lächelt —','LAUF.'];
@@ -1586,7 +1639,7 @@ function startMode(k){initAudio();pickVoice();$('menu').classList.add('hide');$(
 function beginPlay(){if(S.state!=='intro')return;introTO.forEach(clearTimeout);$('intro').classList.add('hide');S.state='play';MG.g.visible=false;showHud();SFX.chime();setTimeout(()=>{if(S.state==='play')say('Willkommen zur Nachtschicht, Richard. Die Filiale schließt nie.',{who:'Durchsage'});},2000);}
 $('intro').addEventListener('click',()=>{if(!isTouch&&!document.pointerLockElement)try{canvas.requestPointerLock();}catch(e){}beginPlay();});
 function toMenu(){S.state='menu';clearWorld();try{resetMonsters2();}catch(e){}hideHud();['dead','pause','intro'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');buildMenu();MQS.forEach(q=>q.g.visible=false);CH.g.visible=false;CR.g.visible=false;ghost.visible=false;markMesh.visible=false;freezer.target=0;S.power=true;S.sanity=100;try{speechSynthesis.cancel();}catch(e){}document.exitPointerLock&&document.exitPointerLock();}
-$('dAgain').onclick=()=>startMode(S.mode);$('dMenu').onclick=toMenu;
+$('dAgain').onclick=()=>{if(MP.on){mpRevive();return;}startMode(S.mode);};$('dMenu').onclick=toMenu;
 function pause(){if(S.state!=='play')return;S.state='paused';$('pause').classList.remove('hide');try{speechSynthesis.pause();}catch(e){}}
 function resume(){if(S.state!=='paused')return;$('pause').classList.add('hide');S.state='play';last=performance.now();try{speechSynthesis.resume();}catch(e){}if(!isTouch)try{canvas.requestPointerLock();}catch(e){}}
 $('pRes').onclick=e=>{e.stopPropagation();resume();};$('pMenu').onclick=e=>{e.stopPropagation();toMenu();};$('pause').addEventListener('click',resume);
@@ -1620,7 +1673,7 @@ if(isTouch){const jz=$('joy'),kn=$('knob');let jid=null,lid=null,lx=0,ly=0;
 
 window.RICH={THREE,scene,camera,spot,MG,MQS,canvas,lam,basic,geoBox,ROWX,ROWZ0,ROWZ1,S};
 buildMenu();
-if(DEBUG)window.RE={getKA:()=>KA,KILLS,BES,MAS,startGallery,CP,CA,NI,CAS,NIS,startPushaHunt,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWalross,animC,poseDoll,MQS,CH,CR,getCU:()=>CU,MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes,BE,ORD:()=>ORD,PALS,takeCrate,deliver,CHUNKS,navDir,spotNear,safeOn,updateChunks,collide};
+if(DEBUG)window.RE={getKA:()=>KA,KILLS,BES,MAS,startGallery,CP,get MP(){return MP;},mpConnect:(...a)=>mpConnect(...a),mpOn:(...a)=>mpOn(...a),mpSnap:()=>mpSnap(),CA,NI,CAS,NIS,startPushaHunt,MA,PU,WAL,startEv2,startQuiz,quizAnswer,makeNoise,mkWalross,animC,poseDoll,MQS,CH,CR,getCU:()=>CU,MUSX,musicUpdate,getMU:()=>MU,S,P,MG,EV,MODES,startMode,beginPlay,triggerEvent,spawnCustomer,startCheckout,die,cands,floorItems:()=>floorItems,nodes,BE,ORD:()=>ORD,PALS,takeCrate,deliver,CHUNKS,navDir,spotNear,safeOn,updateChunks,collide};
 })();
 </script>
 <script src="advent-core.js?v=20261202p"></script>
