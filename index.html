@@ -147,7 +147,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#d8d4c0;fon
 'use strict';
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[(Math.random()*a.length)|0], clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const isTouch=matchMedia('(pointer:coarse)').matches;
+const isTouch=(matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && /Macintosh|iPad/.test(navigator.userAgent)));
 const DEBUG=/debug/.test(location.search);
 
 // ================= RENDERER / PS2 LOOK =================
